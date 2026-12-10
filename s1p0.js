@@ -287,7 +287,7 @@
       // Trang phục / giáp / mũ riêng của từng giai đoạn đời (khớp bối cảnh + thời gian của chương):
       // giá trị null = bỏ hẳn món đó ở giai đoạn này (vd thiếu niên chưa đội khăn, chưa mặc giáp).
       if(st.over){ Object.keys(st.over).forEach(function(k){ const v = st.over[k]; if(v === null) delete L[k]; else L[k] = v; }); }
-      return { L: L, s: st.s || 1, hs: st.hs || 1, label: st.label || null, k: st.k || 'adult' };
+      return { art: CHAR_CUT[c.id] ? "assets/" + c.id + "-" + (chapterIdx + 1) + ".webp" : null, L: L, s: st.s || 1, hs: st.hs || 1, label: st.label || null, k: st.k || 'adult' };
     }
     /* ---------- Sprite nhân vật: lưới 3 hàng × 4 frame như sprite sheet mẫu ----------
        Hàng 1: đứng yên (4 biến thể nhẹ) • Hàng 2: chạy (4 frame vung tay chân) • Hàng 3: hành động (vung vũ khí / vật phẩm riêng).
@@ -530,7 +530,7 @@
        kèm nhãn tuổi của từng chương. Hoạt họa (thở nhẹ khi đứng yên, nhún khi chạy,
        nhảy lên khi mở cổng) chạy bằng CSS trên chính mô hình pixel. */
     function pixelModelHTML(c, lk, baseH){
-      const cut = CHAR_CUT[c.id];
+      const cut = (lk && lk.art) || CHAR_CUT[c.id];
       if(!cut) return spriteSVG(c, 0, 0, [96, 120], "", lk);
       const s = lk && lk.s ? lk.s : 1;
       const h = Math.round((baseH || 120) * s);
