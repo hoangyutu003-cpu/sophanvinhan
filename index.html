@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Số Phận Vĩ Nhân — Sống một đời vĩ nhân</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ================= HOME ================= -->
+    <section id="screen-home" class="screen active">
+      <div class="wrap">
+        <div class="hero">
+          <div class="rule serif">✦ ✦ ✦</div>
+          <h1>Số Phận <span class="accent">Vĩ Nhân</span></h1>
+          <p class="sub">Sống một đời vĩ nhân — quyết định của bạn viết nên số phận. Hành trình đi bộ qua những trang sử hào hùng: đồng hành cùng các danh nhân vĩ đại, mở từng cánh cổng quyết định, tri thức và đổi vận để viết nên số phận của riêng bạn.</p>
+          <div class="home-actions">
+            <button class="btn primary" id="btn-continue" style="display:none">Tiếp tục hành trình</button>
+            <button class="btn gold" id="btn-new">Chọn nhân vật</button>
+            <button class="btn" id="btn-sulieu">Sử Liệu — Đọc thêm</button>
+            <button class="btn" id="btn-museum">Bảo tàng vĩ nhân</button>
+            <button class="btn ghost" id="btn-delete-save" style="display:none">Xóa lưu</button>
+          </div>
+          <div class="hero-stats" aria-label="Tổng quan hành trình">
+            <div class="hstat"><b>5</b><span>Vĩ nhân Việt Nam</span></div>
+            <div class="hstat"><b>25</b><span>Chương đời người</span></div>
+            <div class="hstat"><b>75</b><span>Cánh cổng thử thách</span></div>
+            <div class="hstat"><b>25</b><span>Kỷ vật sưu tầm</span></div>
+          </div>
+          <div class="hero-scene" aria-hidden="true"><img class="hero-art" src="assets/hero.jpg" alt="" width="2048" height="1152"></div>
+        </div>
+
+        <div class="howto">
+          <h2>Cách chơi</h2>
+          <div class="howto-steps">
+            <div class="hstep"><span class="hstep-n">1</span><h3>Chọn một số phận</h3><p>Chọn 1 trong 5 vĩ nhân và đi qua 5 chương đời người của họ, từ thuở nhỏ đến khi trưởng thành.</p></div>
+            <div class="hstep"><span class="hstep-n">2</span><h3>Đi bộ &amp; mở 3 cổng</h3><p>Dùng phím <b>A / D</b> hoặc <b>← →</b> để đi (điện thoại có nút chạm). Đứng gần cổng đang nhấp nháy, bấm <b>E</b> để mở — mỗi chương 3 cổng theo thứ tự, rồi qua Cổng Thoát.</p></div>
+            <div class="hstep"><span class="hstep-n">3</span><h3>Nhận kỷ vật &amp; kết thúc</h3><p>Mỗi chương tặng 1 kỷ vật. Lựa chọn ở Cổng Quyết Định nuôi 4 chỉ số — chỉ số cao nhất lúc cuối quyết định danh hiệu kết thúc của bạn.</p></div>
+          </div>
+          <details class="howto-more">
+            <summary>Hướng dẫn chi tiết &amp; mẹo chơi (9 điều nên biết)</summary>
+          <ol>
+            <li>Chọn một <b>nhân vật lịch sử</b>, đi qua <b>5 chương</b> đời người của họ.</li>
+            <li>Dùng phím <b>A / D</b> hoặc <b>mũi tên ← →</b> để đi bộ (trên điện thoại có nút chạm). Đứng gần cổng và bấm <b>E</b> hoặc nút <b>Trả lời</b> để mở cổng.</li>
+            <li>Mỗi chương có <b>3 cổng</b> theo thứ tự. Qua đủ 3 cổng, <b>cổng Thoát</b> ở cuối đường sẽ sáng lên để sang chương sau.</li>
+            <li>Tiến độ được <b>tự động lưu</b> sau mỗi cổng — quay lại bất cứ lúc nào bằng nút Tiếp tục.</li>
+            <li>Mỗi chương là một <b>“tập phim” khoảng 5–10 phút</b>: mở đầu có tóm tắt tập trước và một khoảnh khắc đời thường, cuối chương có mục <b>Bạn có biết?</b> và hé lộ tập sau.</li>
+            <li>Mỗi chương diễn ra ở một <b>khung giờ khác nhau</b> như một ngày đời người — chương đầu là <b>bình minh</b>, chương cuối là <b>đêm khuya</b>: mặt trời, mặt trăng, sao và ánh sáng trên sân khấu thay đổi theo. Ở các hộp thoại, bạn sẽ gặp <b>portrait lớn</b> là chính mô hình pixel của nhân vật trong chương đó.</li>
+            <li>Nhân vật trong game là <b>mô hình pixel chibi chi tiết</b> — đúng nhân vật pixel ở banner trang chủ và thẻ chọn nhân vật: áo nâu ôm sách, giáp trụ cầm kiếm, nữ tướng áo đỏ, áo chàm lông chim, hoàng bào vàng. Mô hình pixel này đi cảnh trên sân khấu, hiện ở portrait khi thoại và trên thẻ kết thúc. Nhân vật vẫn <b>lớn lên theo từng mốc từ nhỏ đến lớn</b>: thuở nhỏ mô hình nhỏ nhắn như trẻ con, rồi cao lớn dần qua từng chương tới nguyên cỡ khi trưởng thành, kèm nhãn tuổi của từng chương — xem trước 5 mốc ở mục <b>“Hành trình từ nhỏ đến lớn”</b> trong trang chi tiết của từng nhân vật.</li>
+            <li>Ở Cổng Quyết Định, hãy <b>di chuột / chạm vào lựa chọn</b> để xem trước 4 chỉ số sẽ thay đổi — lựa chọn nào đưa chỉ số vào <b>vùng nguy hiểm</b> (quá thấp hoặc chạm đỉnh) sẽ có cảnh báo ngay trên thẻ.</li>
+            <li>Ở cổng hỏi đáp, trả lời sai <b>không bao giờ bị chặn lại</b> — câu chuyện vẫn tiếp tục; cần thì bấm <b>Xem gợi ý</b> (điểm thưởng giảm xuống mức chọn lại).</li>
+          </ol>
+          </details>
+          <div class="gate-legend">
+            <div class="gl"><h3>Cổng 1 — Quyết Định</h3><p>Ngã rẽ lịch sử với 3 lựa chọn. Không có đáp án tuyệt đối: mỗi lựa chọn cộng / trừ khác nhau vào 4 chỉ số Trí Tuệ, Dũng Khí, Nhân Tâm, Vận Mệnh.</p></div>
+            <div class="gl"><h3>Cổng 2 — Tri Thức</h3><p>Câu hỏi lịch sử 4 đáp án. Đúng lần đầu +100 điểm, đúng lần hai +60 điểm. Sai sẽ có gợi ý để chọn lại.</p></div>
+            <div class="gl"><h3>Cổng 3 — Đổi Vận</h3><p>Câu hỏi khó: đặt mình vào vai người khác để nhìn sự kiện từ phía bên kia. Đúng +200 điểm, chọn lại đúng +120 điểm.</p></div>
+          </div>
+        </div>
+        <footer class="foot-note">Số Phận Vĩ Nhân — trò chơi giáo dục lịch sử, nội dung kể lại đơn giản hóa phục vụ học tập.<br/>Không cần đăng nhập, tiến độ chỉ lưu trên thiết bị của bạn.</footer>
+      </div>
+    </section>
+
+    <!-- ================= CHARACTERS ================= -->
+    <section id="screen-chars" class="screen">
+      <div class="wrap">
+        <div class="back-row"><button class="btn small ghost" data-nav="home">← Màn hình chính</button></div>
+        <div class="sec-head"><h2>Chọn một số phận</h2><p>Mỗi nhân vật là một hành trình 5 chương, 15 cánh cổng và 5 kỷ vật đang chờ được mở khóa.</p></div>
+        <div class="group-head"><h3>Danh nhân Việt Nam</h3><p>Năm vĩ nhân của lịch sử Việt Nam — chơi được ngay, mỗi người một hành trình 5 chương.</p></div>
+        <div class="char-grid" id="char-grid"></div>
+        <div class="group-head"><h3>Danh nhân Thế giới — Sắp ra mắt</h3><p>Những vĩ nhân của nhân loại sẽ gia nhập hành trình trong các bản cập nhật tới.</p></div>
+        <div class="char-grid" id="char-grid-world"></div>
+      </div>
+    </section>
+
+    <!-- ================= CHARACTER DETAIL ================= -->
+    <section id="screen-detail" class="screen">
+      <div class="wrap">
+        <div class="back-row"><button class="btn small ghost" data-nav="chars">← Chọn nhân vật khác</button></div>
+        <div id="detail-box"></div>
+        <div class="chap-list" id="chap-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= GAME ================= -->
+    <section id="screen-game" class="screen">
+      <div class="wrap">
+        <div class="hud" id="hud"></div>
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
+            <div class="world-far" id="worldFar"></div>
+            <div class="world" id="world"></div>
+            <div class="stage-place" id="stage-place"></div>
+            <div class="stage-banner" id="stage-banner"></div>
+            <div class="stage-light" id="stage-light"></div>
+            <div class="stage-tod" id="stage-tod"></div>
+            <div class="gate-pointer" id="gate-pointer"></div>
+            <div class="prompt" id="prompt"><button class="btn gold" id="btn-answer">Trả lời cổng (E)</button></div>
+            <div class="touch-controls">
+              <div class="grp">
+                <button class="tbtn" id="btn-left" aria-label="Đi sang trái">◀</button>
+                <button class="tbtn" id="btn-right" aria-label="Đi sang phải">▶</button>
+              </div>
+              <div class="grp">
+                <button class="tbtn answer" id="btn-answer2">Trả lời</button>
+              </div>
+            </div>
+          </div>
+          <p class="stage-hint">Di chuyển: <kbd>A</kbd> <kbd>D</kbd> hoặc <kbd>←</kbd> <kbd>→</kbd> &nbsp;•&nbsp; Mở cổng: <kbd>E</kbd> khi đứng gần cổng đang nhấp nháy &nbsp;•&nbsp; Qua đủ 3 cổng, hãy đi tới cổng Thoát ở cuối đường.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ENDING ================= -->
+    <section id="screen-ending" class="screen">
+      <div class="wrap"><div id="ending-box"></div></div>
+    </section>
+
+    <!-- ================= SU LIEU ================= -->
+    <section id="screen-sulieu" class="screen">
+      <div class="wrap">
+        <div class="back-row"><button class="btn small ghost" data-nav="home">← Màn hình chính</button></div>
+        <div class="sec-head"><h2>Sử Liệu — Bách khoa toàn thư trong game</h2><p>Bối cảnh lịch sử ngắn gọn của năm nhân vật, kèm tư liệu “Bạn có biết?” theo từng chương để tra cứu bất cứ lúc nào.</p></div>
+        <div id="sulieu-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= BAO TANG ================= -->
+    <section id="screen-museum" class="screen">
+      <div class="wrap">
+        <div class="back-row"><button class="btn small ghost" data-nav="home">← Màn hình chính</button></div>
+        <div class="sec-head"><h2>Bảo tàng vĩ nhân</h2><p>Nơi lưu giữ kỷ vật đã mở khóa, các kết thúc bạn đã chạm tới và tiến độ khám phá của từng số phận.</p></div>
+        <div id="museum-box"></div>
+      </div>
+    </section>
+
+    <!-- ================= MODAL ================= -->
+    <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+    <script src="data1.js"></script>
+    <script src="data2.js"></script>
+    
+    
+    
+    
+    
+    <script src="s1p0.js"></script>
+    <script src="s1p1.js"></script>
+    
+  </body>
+</html>
