@@ -404,30 +404,27 @@
     /* ---------- Hoạt họa sprite 3 hàng × 4 frame ---------- */
     function setSprite(row, frame){
       if(!S) return;
-      // Mô hình pixel là một tranh tĩnh: trạng thái đứng yên / chạy / hành động thể hiện
-      // bằng hoạt họa CSS trên chính mô hình (thở nhẹ, nhún chạy, nhảy mở cổng) —
-      // chỉ đổi lớp trạng thái trên sân khấu, không thay hình.
-      const key = S.charId + ":" + S.chapterIdx + ":" + row;
+      const key = S.charId + ":" + S.chapterIdx + ":" + row + ":" + (row === 1 ? frame : 0);
       if(key === sprKey) return;
       sprKey = key;
       const p = $("#player");
+      const strip = p && p.querySelector(".walk-frames");
+      if(strip && row === 1) strip.style.backgroundPositionX = (frame * 100 / 7) + "%";
       if(p){ p.classList.toggle("st-run", row === 1); p.classList.toggle("st-act", row === 2); }
     }
-    function tickSprite(dt){
+    function tickSprite(distance){
       if(acting || !S) return;
-      const moving = !modalOpen && (keys.left || keys.right);
-      const row = moving ? 1 : 0;
-      if(row !== sprRow){ sprRow = row; sprFrame = 0; sprAcc = 0; setSprite(row, 0); return; }
-      if(REDUCED_MOTION) return;
-      sprAcc += dt * 1000;
-      const interval = moving ? 125 : 600;
-      if(sprAcc >= interval){ sprAcc = 0; sprFrame = (sprFrame + 1) % 4; setSprite(row, sprFrame); }
+      sprRow = distance && !modalOpen ? 1 : 0;
+      // One full gait cycle per 112 pixels travelled.
+      sprAcc = sprRow ? (sprAcc + distance) % 112 : 0;
+      setSprite(sprRow, REDUCED_MOTION ? 0 : Math.floor(sprAcc / 14));
     }
     function startLoop(){
       stopLoop();
       let last = performance.now();
       const step = (now)=>{
         const dt = Math.min(0.05, (now-last)/1000); last = now;
+        const previousX = playerX;
         if(!modalOpen && $("#screen-game").classList.contains("active")){
           const sp = 255;
           if(keys.left){ playerX -= sp*dt; facing = -1; }
@@ -435,7 +432,7 @@
           playerX = clamp(playerX, 46, WORLD_W - 40);
           updatePlayer(dt);
         }
-        if($("#screen-game").classList.contains("active")) tickSprite(dt);
+        if($("#screen-game").classList.contains("active")) tickSprite(Math.abs(playerX - previousX));
         rafId = requestAnimationFrame(step);
       };
       rafId = requestAnimationFrame(step);
