@@ -149,6 +149,7 @@
       if(!r.stats) r.stats = { tri:50, dung:50, nhan:50, van:50 };
       if(!Array.isArray(r.artifacts)) r.artifacts = [];
       if(!Array.isArray(r.gatesDone)) r.gatesDone = [false,false,false];
+      if(!r.incidents || typeof r.incidents !== "object") r.incidents = {};
       return r;
     }
     /* Thanh chỉ số có đánh dấu vùng nguy hiểm: rất thấp (0–15) và chạm đỉnh (93–100) */
@@ -180,7 +181,7 @@
 
     function newRun(charId, mode, chapterIdx){
       return { charId, mode, chapterIdx, gatesDone:[false,false,false],
-               score:0, stats:{tri:50,dung:50,nhan:50,van:50}, artifacts:[], decisions:[] };
+               score:0, stats:{tri:50,dung:50,nhan:50,van:50}, artifacts:[], decisions:[], incidents:{} };
     }
     function save(){
       try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -208,6 +209,22 @@
       const sv = loadSave();
       $("#btn-continue").style.display = sv ? "" : "none";
       $("#btn-delete-save").style.display = sv ? "" : "none";
+      renderHomeProgress();
+      renderDailyCard();
+    }
+    function galleryTotals(){
+      const g = loadGallery();
+      let ends = 0, alts = 0, arts = 0;
+      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ ends += (e.endings || []).length; if(e.alt) alts += 1; arts += e.artifacts || 0; } });
+      return { ends, alts, arts };
+    }
+    function renderHomeProgress(){
+      const el = $("#home-progress");
+      if(!el) return;
+      const t = galleryTotals();
+      if(t.arts + t.ends + t.alts === 0){ el.style.display = "none"; el.textContent = ""; return; }
+      el.style.display = "";
+      el.innerHTML = "Tiến độ của bạn: <b>" + t.arts + "/25</b> kỷ vật &nbsp;•&nbsp; <b>" + t.ends + "/20</b> kết thúc theo chỉ số &nbsp;•&nbsp; <b>" + t.alts + "/5</b> kết thúc giả định — xem chi tiết trong Bảo tàng vĩ nhân.";
     }
     $("#btn-new").addEventListener("click", ()=>{ renderChars(); showScreen("chars"); });
     $("#btn-sulieu").addEventListener("click", ()=>{ renderSulieu(); showScreen("sulieu"); });
@@ -561,7 +578,7 @@
           + '<button class="btn primary" data-char="'+c.id+'">Vào hành trình này</button>'
           + '</div></article>';
       }).join("");
-      g.querySelectorAll("[data-char]").forEach(b=>b.addEventListener("click", ()=>{ renderDetail(b.dataset.char); showScreen("detail"); }));
+      g.querySelectorAll("[data-char]").forEach(b=>b.addEventListener("click", ()=>{ trackEvent("chon_nhanvat"); renderDetail(b.dataset.char); showScreen("detail"); }));
       renderWorldChars();
     }
 
@@ -648,10 +665,10 @@
     /* ---------- Bảo tàng vĩ nhân: kỷ vật + kết thúc đã mở khóa ---------- */
     function renderMuseum(){
       const g = loadGallery();
-      let totEnd = 0, totArt = 0;
-      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ totEnd += e.endings.length + (e.alt ? 1 : 0); totArt += e.artifacts || 0; } });
+      let totEnd = 0, totAlt = 0, totArt = 0;
+      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ totEnd += e.endings.length; if(e.alt) totAlt += 1; totArt += e.artifacts || 0; } });
       $("#museum-box").innerHTML =
-        '<p class="museum-total">Bạn đã mở <b>'+totEnd+'/25</b> kết thúc (20 kết thúc theo chỉ số + 5 kết thúc giả định) và sưu tầm <b>'+totArt+'/25</b> kỷ vật. Chơi lại với những lựa chọn khác ở Cổng Quyết Định để mở thêm kết thúc!</p>'
+        '<p class="museum-total">Bạn đã mở <b>'+totEnd+'/20</b> kết thúc theo chỉ số và <b>'+totAlt+'/5</b> kết thúc giả định, sưu tầm <b>'+totArt+'/25</b> kỷ vật. Chơi lại với những lựa chọn khác ở Cổng Quyết Định để mở thêm kết thúc!</p>'
         + CHARACTERS.map(c=>{
           const e = g[c.id] || { endings:[], alt:false, artifacts:0 };
           const chips = STAT_KEYS.map(k=>{
@@ -666,7 +683,8 @@
             + '<div class="mrow"><span class="mlab">Kết thúc theo chỉ số cao nhất</span><div>'+chips+'</div></div>'
             + '<div class="mrow"><span class="mlab">Kết thúc giả định</span><div><span class="end-chip alt'+(e.alt?'':' locked')+'">'+(e.alt ? '✓ ' : '')+alt.title+'</span></div></div>'
             + '</article>';
-        }).join("");
+        }).join("")
+        + eventsPanelHTML();
     }
 
     /* ---------- Vẽ cảnh nền 2D theo loại cảnh ---------- */

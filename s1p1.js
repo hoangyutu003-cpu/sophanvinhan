@@ -568,6 +568,7 @@
       closeModal();
       const idx = S.gatesDone.filter(Boolean).length;
       S.gatesDone[idx] = true;
+      trackEvent("mo_cong");
       refreshGateStates(); renderHUD(); save();
     }
     function openDecisionGate(){
@@ -609,7 +610,10 @@
           fb.className = "feedback resultbox show";
           fb.innerHTML = '<b>Hậu quả:</b> ' + c2.r + deltaChips(c2.d);
           $("#gate-foot").innerHTML = gateDoneContinue();
-          $("#gate-next").addEventListener("click", finishGate);
+          $("#gate-next").addEventListener("click", ()=>{
+            const incKey = pendingIncidentKey();
+            if(incKey){ showIncident(incKey, finishGate); } else { finishGate(); }
+          });
           renderHUD(); save();
         });
       });
@@ -703,6 +707,7 @@
       const c = curChar();
       const key = topStatKey();
       const end = c.endings[key];
+      trackEvent("ket_thuc");
       const alt = ALT_ENDINGS[c.id];
       const artNames = S.artifacts.map(i=>c.chapters[i].artifact);
       recordGallery(c.id, (g)=>{
@@ -722,9 +727,12 @@
         + '<h2>'+end.title+'</h2>'
         + '<p class="etext">'+end.text+'</p>'
         + '<div class="end-total">Tổng điểm: '+S.score+' &nbsp;•&nbsp; Kỷ vật: '+S.artifacts.length+'/5</div>'
+        + endingProgressHTML()
+        + lockedEndingsHTML(c, key)
         + '<div class="end-stats">' + STAT_KEYS.map(k=>barHTML(k, S.stats[k])).join("") + '</div>'
         + '<p style="color:var(--ink-soft)">Bộ kỷ vật: '+(artNames.length ? artNames.join(" • ") : "chưa có")+'</p>'
         + (tl ? '<div class="timeline"><h4>Dòng thời gian cuộc đời — những quyết định của bạn</h4>' + tl + '</div>' : '')
+        + incidentsHTML()
         + '<div class="home-actions">'
         + '<button class="btn gold" id="end-alt">Xem kết thúc giả định: “'+alt.title+'”</button>'
         + '</div>'
@@ -734,6 +742,7 @@
         + '<button class="btn primary" id="end-replay">Chơi lại nhân vật này</button>'
         + '<button class="btn" id="end-change">Đổi nhân vật</button>'
         + '<button class="btn" id="end-museum">Bảo tàng vĩ nhân</button>'
+        + '<button class="btn gold" id="end-share">Chia sẻ kết quả</button>'
         + '<button class="btn gold" id="end-copy">Sao chép thẻ kết quả</button>'
         + '<button class="btn gold" id="end-card">Tải thẻ kết thúc (PNG)</button>'
         + '</div><p class="copy-note" id="copy-note"></p>'
@@ -751,12 +760,21 @@
       $("#end-change").addEventListener("click", ()=>{ renderChars(); showScreen("chars"); });
       $("#end-museum").addEventListener("click", ()=>{ renderMuseum(); showScreen("museum"); });
       $("#end-card").addEventListener("click", ()=>downloadShareCard(c, end));
+      $("#end-share").addEventListener("click", ()=>{
+        const txt = shareTextForEnding(c, end, key, artNames);
+        const url = deepLinkFor(c.id, key);
+        trackEvent("chia_se");
+        if(navigator.share){
+          navigator.share({ title:"Số Phận Vĩ Nhân — " + c.name, text:txt, url:url }).catch(()=>{});
+        } else if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt + "\n" + url).then(()=>{ $("#copy-note").textContent = "Thiết bị này không có nút chia sẻ — đã sao chép thẻ kết quả kèm link, hãy dán để chia sẻ!"; }).catch(()=>fallbackCopy(txt + "\n" + url, ()=>{ $("#copy-note").textContent = "Đã sao chép thẻ kết quả kèm link — hãy dán để chia sẻ với bạn bè!"; }));
+        } else {
+          fallbackCopy(txt + "\n" + url, ()=>{ $("#copy-note").textContent = "Đã sao chép thẻ kết quả kèm link — hãy dán để chia sẻ với bạn bè!"; });
+        }
+      });
       $("#end-copy").addEventListener("click", ()=>{
-        const txt = "🏛 Số Phận Vĩ Nhân — " + c.name + "\nDanh hiệu: " + end.title
-          + "\nTổng điểm: " + S.score
-          + "\nTrí Tuệ " + S.stats.tri + " • Dũng Khí " + S.stats.dung + " • Nhân Tâm " + S.stats.nhan + " • Vận Mệnh " + S.stats.van
-          + "\nKỷ vật: " + S.artifacts.length + "/5 (" + artNames.join(", ") + ")";
-        const done = ()=>{ $("#copy-note").textContent = "Đã sao chép thẻ kết quả — hãy dán để chia sẻ với bạn bè!"; };
+        const txt = shareTextForEnding(c, end, key, artNames) + "\nChơi tại: " + deepLinkFor(c.id, key);
+        const done = ()=>{ trackEvent("chia_se"); $("#copy-note").textContent = "Đã sao chép thẻ kết quả — hãy dán để chia sẻ với bạn bè!"; };
         if(navigator.clipboard && navigator.clipboard.writeText){
           navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
         } else fallbackCopy(txt, done);
@@ -765,6 +783,7 @@
 
     /* ---------- Thẻ kết thúc dạng ảnh PNG để chia sẻ ---------- */
     function downloadShareCard(c, end){
+      trackEvent("tai_the_png");
       try{
         const W = 1200, H = 630;
         const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -817,6 +836,300 @@
       ta.remove();
     }
 
+    /* ============================================================
+       NHÓM CẢI THIỆN VÒNG LẶP (theo nghiên cứu thị trường 10/12/2026)
+       A1 analytics ẩn danh trên máy • A2 thẻ chia sẻ + deep link
+       A4 biến cố khi chỉ số chạm vùng biên • A5 tiến độ tổng
+       B1 "Sử hôm nay" 1 câu/ngày + streak — tất cả không cần server:
+       chỉ đếm sự kiện và lưu tiến độ ngay trên thiết bị này.
+       ============================================================ */
+
+    /* ---------- A1: Nhật ký sự kiện ẩn danh, chỉ lưu trên máy này ---------- */
+    const EVENTS_KEY = "sophanvinhan_events_v1";
+    const EVENT_LABELS = {
+      chon_nhanvat:"Lượt chọn nhân vật", mo_cong:"Lượt qua cổng", ket_thuc:"Lượt tới kết thúc",
+      tai_the_png:"Lượt tải thẻ kết thúc PNG", chia_se:"Lượt chia sẻ / sao chép thẻ kết quả",
+      su_hom_nay:"Ngày đã trả lời Sử hôm nay", bien_co:"Lượt gặp biến cố giữa đường"
+    };
+    function loadEvents(){ try{ return JSON.parse(localStorage.getItem(EVENTS_KEY)) || {}; }catch(e){ return {}; } }
+    function trackEvent(name){
+      try{
+        const ev = loadEvents();
+        ev[name] = (ev[name] || 0) + 1;
+        localStorage.setItem(EVENTS_KEY, JSON.stringify(ev));
+      }catch(e){}
+    }
+    function eventsPanelHTML(){
+      const ev = loadEvents();
+      const rows = Object.keys(EVENT_LABELS).map(k=>'<div class="evt-row"><span>'+EVENT_LABELS[k]+'</span><b>'+(ev[k] || 0)+'</b></div>').join("");
+      return '<article class="museum-card evt-card"><div class="mhead"><div><h3>Nhật ký chơi trên máy này</h3>'
+        + '<span class="myrs">Số đếm sự kiện ẩn danh — chỉ lưu trên thiết bị này để bạn tự xem mình hay rớt ở đâu</span></div></div>'
+        + '<div class="evt-rows">'+rows+'</div></article>';
+    }
+
+    /* ---------- A2: Thẻ kết quả chia sẻ + deep link ?nv=&kt= ---------- */
+    const GAME_URL = "https://sophanvinhan.vercel.app";
+    function deepLinkFor(charId, endKey){ return GAME_URL + "/?nv=" + charId + (endKey ? "&kt=" + endKey : ""); }
+    function shareTextForEnding(c, end, key, artNames){
+      const t = galleryTotals();
+      return "🏛 Số Phận Vĩ Nhân — " + c.name + "\nDanh hiệu: " + end.title
+        + "\nTổng điểm: " + S.score
+        + "\nTrí Tuệ " + S.stats.tri + " • Dũng Khí " + S.stats.dung + " • Nhân Tâm " + S.stats.nhan + " • Vận Mệnh " + S.stats.van
+        + "\nKỷ vật: " + S.artifacts.length + "/5 (" + artNames.join(", ") + ")"
+        + "\nTiến độ chung: " + t.arts + "/25 kỷ vật • " + t.ends + "/20 kết thúc";
+    }
+    function copyTextWithFallback(txt, doneMsg){
+      const done = ()=>{ const n = $("#copy-note"); if(n) n.textContent = doneMsg; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+      } else fallbackCopy(txt, done);
+    }
+
+    /* ---------- A5: Tiến độ tổng ở màn kết thúc + kết thúc còn khóa ---------- */
+    function endingProgressHTML(){
+      const t = galleryTotals();
+      return '<p class="end-progress">Tiến độ chung của bạn: <b>' + t.arts + '/25</b> kỷ vật &nbsp;•&nbsp; <b>' + t.ends + '/20</b> kết thúc theo chỉ số &nbsp;•&nbsp; <b>' + t.alts + '/5</b> kết thúc giả định</p>';
+    }
+    function lockedEndingsHTML(c, gotKey){
+      const locked = STAT_KEYS.filter(k=>k !== gotKey);
+      if(!locked.length) return "";
+      return '<div class="locked-ends"><h4>Kết thúc còn khóa của ' + c.name + '</h4>'
+        + locked.map(k=>'<span class="end-chip locked">' + c.endings[k].title + ' — gợi ý: cần ' + STAT_NAMES[k] + ' cao nhất</span>').join("")
+        + '<p>Chơi lại và dồn lựa chọn ở Cổng Quyết Định theo hướng chỉ số gợi ý để mở các kết thúc này.</p></div>';
+    }
+    function incidentsHTML(){
+      if(!S || !S.incidents) return "";
+      const keys = Object.keys(S.incidents).filter(k=>S.incidents[k] && INCIDENTS[k]);
+      if(!keys.length) return "";
+      return '<div class="locked-ends"><h4>Biến cố đã gặp trong đời này</h4>'
+        + keys.map(k=>'<span class="end-chip alt">' + INCIDENTS[k].title + '</span>').join("") + '</div>';
+    }
+
+    /* ---------- A4: Biến cố khi chỉ số chạm vùng biên ----------
+       Với dữ liệu cộng/trừ hiện tại, sau 5 quyết định một chỉ số chỉ có thể
+       dao động khoảng 38–95 (đã kiểm chứng bằng cách tính mọi đường chọn),
+       nên "chạm biên" được tính theo vùng biên đạt được: ≥85 (quá tải) hoặc
+       ≤45 (suy kiệt). Mỗi chỉ số chỉ kích hoạt 1 lần trong 1 lượt chơi.
+       Biến cố không kết thúc game: người chơi chọn cách ứng biến để kéo
+       chỉ số về vùng giữa — luôn có đường cứu vãn. */
+    const INCIDENT_HI = 85, INCIDENT_LO = 45;
+    const INCIDENTS = {
+      tri_hi:{ stat:"tri", side:"hi", title:"Tiếng đồn “biết tuốt”",
+        text:"Tin đồn lan xa rằng {name} tính toán mọi đường đi nước bước, không việc gì qua được mắt. Người người tìm đến xin chỉ lối, kẻ gian lại bắt đầu dè chừng và tung tin thất thiệt. Trí tuệ thành gánh nặng khi ai cũng trông chờ một mình bạn quyết thay.",
+        choices:[
+          { t:"Chia sẻ điều mình biết, dạy lại cho những người xung quanh.", d:{tri:-5, nhan:5}, r:"Bạn biến trí tuệ của một người thành sức mạnh của nhiều người. Tiếng đồn dịu lại, và bạn có thêm những người đồng hành đáng tin." },
+          { t:"Giữ kín kiến thức làm vốn riêng, chỉ nói khi thật cần.", d:{van:4, nhan:-4}, r:"Bạn giữ được sự chủ động, nhưng khoảng cách với mọi người quanh mình cũng xa thêm một chút." } ] },
+      tri_lo:{ stat:"tri", side:"lo", title:"Những điều chưa tỏ",
+        text:"Có những việc {name} chưa hiểu thấu: tin tức đến chậm, người xung quanh mỗi người nói một khác. Quyết định trong sương mù dễ sai đường, và sai lầm lúc này phải trả giá bằng thời gian quý báu.",
+        choices:[
+          { t:"Dừng lại học hỏi: hỏi người đi trước, đọc thêm, nghe cho hết.", d:{tri:6, dung:-2}, r:"Chậm lại một bước để nhìn rõ cả con đường. Điều chưa tỏ dần sáng ra, và bạn tránh được một nước đi vội." },
+          { t:"Vẫn tiến lên, dựa vào kinh nghiệm và trực giác đã có.", d:{dung:4, van:2}, r:"Bạn không để sự chưa tỏ làm chùn bước. Trực giác dẫn bạn qua đoạn khó, dù trong lòng vẫn biết mình cần học thêm nhiều." } ] },
+      dung_hi:{ stat:"dung", side:"hi", title:"Tiếng đồn liều lĩnh",
+        text:"Chuyện {name} dám làm những việc người khác không dám đã thành giai thoại. Kẻ thù dè chừng, nhưng người thân lo lắng: liều lĩnh mãi, có ngày vận may không còn đứng về phía mình.",
+        choices:[
+          { t:"Biết dừng đúng lúc, giữ sức và giữ người cho việc lớn hơn.", d:{dung:-5, tri:4}, r:"Bạn học được bài học khó nhất của người dũng cảm: thắng được chính cơn hăng của mình. Uy danh không giảm, mà còn thêm phần chín chắn." },
+          { t:"Để tiếng đồn lan xa — uy danh cũng là một thứ vũ khí.", d:{van:5, nhan:-3}, r:"Tiếng tăm đi trước mở ra vài cánh cửa bất ngờ, nhưng cũng khiến vài người gần gũi cảm thấy bất an thay bạn." } ] },
+      dung_lo:{ stat:"dung", side:"lo", title:"Những đêm dài lo lắng",
+        text:"Áp lực dồn dập khiến {name} có những đêm trằn trọc. Không ai thấy, nhưng chính bạn biết rõ: nếu cứ gồng mãi, một ngày ý chí sẽ mòn trước khi việc lớn thành.",
+        choices:[
+          { t:"Tìm về bên người thân, chia sẻ nỗi lo để lấy lại tinh thần.", d:{dung:6, nhan:2}, r:"Một bữa cơm ấm, một lời động viên đúng lúc. Bạn đứng dậy với đôi chân vững hơn — lòng dũng cảm cũng cần được nuôi dưỡng." },
+          { t:"Giấu nỗi lo vào trong, lặng lẽ làm tròn phần việc của mình.", d:{nhan:4, dung:2}, r:"Bạn không để ai phải lo thay. Sự bền bỉ lặng lẽ ấy khiến những người tinh ý càng thêm kính trọng bạn." } ] },
+      nhan_hi:{ stat:"nhan", side:"hi", title:"Ôm hết việc của thiên hạ",
+        text:"Ai khó cũng tìm đến {name}, việc gì bạn cũng nhận phần thiệt về mình. Lòng tốt không giới hạn khiến bạn kiệt sức dần, và những việc lớn cần đến bạn nhất lại đang chờ trong mỏi mệt.",
+        choices:[
+          { t:"Học cách chia việc và nhờ cậy người khác cùng gánh.", d:{nhan:-5, tri:4}, r:"Bạn nhận ra: giúp người bền lâu phải bắt đầu từ việc giữ mình. Việc chung từ đó có thêm nhiều bàn tay cùng làm." },
+          { t:"Tiếp tục gánh hết — không nỡ từ chối bất cứ ai.", d:{dung:3, van:-3}, r:"Bạn chọn con đường nặng nhất. Người đời nhớ ơn bạn, nhưng vận may dường như cũng phải chia phần cho quá nhiều người." } ] },
+      nhan_lo:{ stat:"nhan", side:"lo", title:"Lòng người xa cách",
+        text:"Những quyết định cứng rắn liên tiếp khiến người xung quanh bắt đầu giữ khoảng cách với {name}. Việc vẫn chạy, nhưng những lời thật lòng ngày một ít đi — và một mình thì không ai đi được đường dài.",
+        choices:[
+          { t:"Chủ động quay lại giúp một người từng bị mình bỏ qua.", d:{nhan:6, van:2}, r:"Một việc tử tế đúng lúc làm ấm lại những mối quan hệ tưởng đã nguội. Lòng người, một khi đã quay về, là vốn quý nhất." },
+          { t:"Cho rằng thời thế buộc phải cứng rắn, việc lớn lên trên hết.", d:{dung:4, nhan:-2}, r:"Bạn giữ vững con đường đã chọn. Sự cứng rắn giúp việc thành, nhưng cái giá là thêm vài ánh mắt lặng lẽ quay đi." } ] },
+      van_hi:{ stat:"van", side:"hi", title:"Thời cơ dồn dập",
+        text:"Vận may đang đứng về phía {name}: cơ hội đến dồn dập, việc gì cũng như có người mở đường. Nhưng thời cơ quá nhiều cũng là cái bẫy — ôm hết mọi thứ, có khi mất cả những gì đang chắc trong tay.",
+        choices:[
+          { t:"Chọn lọc thời cơ, chỉ nắm lấy cơ hội xứng đáng nhất.", d:{van:-5, tri:4}, r:"Bạn để vài cơ hội trôi qua trong tiếc nuối của người khác — và giữ vững được cơ đồ cho thời cơ lớn nhất. Biết bỏ cũng là một loại khôn ngoan." },
+          { t:"Nắm hết mọi cơ hội, chấp nhận đánh đổi sự yên ổn.", d:{dung:4, nhan:-3}, r:"Bạn lao vào mọi cánh cửa đang mở. Được nhiều, mất cũng không ít — nhưng đời người mấy khi có hai lần vận hội như thế." } ] },
+      van_lo:{ stat:"van", side:"lo", title:"Những ngày không thuận",
+        text:"Dạo này việc gì đến tay {name} cũng trắc trở: thư đến chậm, người hẹn không tới, kế hoạch vừa định đã đổi. Vận mệnh như đang thử thách xem bạn có đủ kiên nhẫn để đi tiếp hay không.",
+        choices:[
+          { t:"Kiên nhẫn chờ thời, giữ vững căn cơ thay vì liều lĩnh.", d:{van:6, tri:2}, r:"Bạn lùi một bước để giữ toàn cục. Thời gian sau này sẽ chứng minh: chờ đúng lúc cũng là một nước đi của người thắng." },
+          { t:"Đổi hướng đi, tìm vận may trên một con đường khác.", d:{dung:3, van:2}, r:"Bạn không chịu ngồi yên chờ vận rủi qua đi. Con đường mới gập ghềnh, nhưng ít nhất bạn đang tự tay xoay chuyển số phận mình." } ] }
+    };
+    function pendingIncidentKey(){
+      if(!S || !S.incidents) return null;
+      const order = STAT_KEYS.slice();
+      for(const k of order){
+        if(S.stats[k] >= INCIDENT_HI && !S.incidents[k + "_hi"]) return k + "_hi";
+        if(S.stats[k] <= INCIDENT_LO && !S.incidents[k + "_lo"]) return k + "_lo";
+      }
+      return null;
+    }
+    function showIncident(incKey, done){
+      const inc = INCIDENTS[incKey];
+      if(!inc){ done(); return; }
+      S.incidents[incKey] = true;
+      trackEvent("bien_co");
+      save();
+      const c = curChar();
+      const statName = STAT_NAMES[inc.stat];
+      openModal('<span class="kicker">Biến cố giữa đường — ' + statName + ' chạm vùng biên (' + S.stats[inc.stat] + ')</span>'
+        + '<h3>' + inc.title + '</h3>'
+        + '<p class="ink">' + inc.text.replace(/\{name\}/g, c.name) + '</p>'
+        + '<p>Biến cố không kết thúc hành trình — cách bạn ứng biến sẽ kéo ' + statName + ' về vùng giữa, hoặc đánh đổi lấy một chỉ số khác.</p>'
+        + '<div class="choices">' + inc.choices.map((ch2,i)=>'<button class="choice" data-i="'+i+'">'+ch2.t+'</button>').join("") + '</div>'
+        + '<div class="feedback" id="fb"></div><div id="gate-foot"></div>');
+      $("#modal").querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click", ()=>{
+        const ch2 = inc.choices[parseInt(btn.dataset.i, 10)];
+        STAT_KEYS.forEach(k=>{ if(ch2.d[k]) S.stats[k] = clamp(S.stats[k] + ch2.d[k], 0, 100); });
+        $("#modal").querySelectorAll(".choice").forEach(b=>b.disabled = true);
+        btn.classList.add("right");
+        const fb = $("#fb");
+        fb.className = "feedback resultbox show";
+        fb.innerHTML = '<b>Ứng biến:</b> ' + ch2.r + deltaChips(ch2.d);
+        $("#gate-foot").innerHTML = gateDoneContinue();
+        $("#gate-next").addEventListener("click", done);
+        renderHUD(); save();
+      }));
+    }
+
+    /* ---------- B1: Sử hôm nay — 1 câu/ngày, cùng câu cho mọi người ---------- */
+    const DAILY_KEY = "sophanvinhan_daily_v1";
+    function dailyBank(){
+      const bank = [];
+      CHARACTERS.forEach(c=>c.chapters.forEach((ch, ci)=>{
+        bank.push({ charId:c.id, charName:c.name, chap:(ci+1), chapTitle:ch.title, kind:"Tri Thức", q:ch.g2.q, opts:ch.g2.opts, a:ch.g2.a, hint:ch.g2.hint, exp:ch.g2.exp });
+        bank.push({ charId:c.id, charName:c.name, chap:(ci+1), chapTitle:ch.title, kind:"Đổi Vận", role:ch.g3.role, q:ch.g3.q, opts:ch.g3.opts, a:ch.g3.a, hint:ch.g3.hint, exp:ch.g3.exp });
+      }));
+      return bank;
+    }
+    function todayStr(d){
+      const dd = d || new Date();
+      return dd.getFullYear() + "-" + String(dd.getMonth()+1).padStart(2,"0") + "-" + String(dd.getDate()).padStart(2,"0");
+    }
+    function dailyIndex(){
+      const now = new Date();
+      const days = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+      const len = dailyBank().length;
+      return ((days % len) + len) % len;
+    }
+    function loadDaily(){ try{ return JSON.parse(localStorage.getItem(DAILY_KEY)) || { lastDate:"", streak:0, total:0, correct:null }; }catch(e){ return { lastDate:"", streak:0, total:0, correct:null }; } }
+    function saveDaily(d){ try{ localStorage.setItem(DAILY_KEY, JSON.stringify(d)); }catch(e){} }
+    function dailyDoneToday(){ return loadDaily().lastDate === todayStr(); }
+    function renderDailyCard(){
+      const box = $("#daily-card");
+      if(!box) return;
+      const item = dailyBank()[dailyIndex()];
+      const d = loadDaily();
+      const done = d.lastDate === todayStr();
+      const now = new Date();
+      const dateLabel = now.getDate() + "/" + (now.getMonth()+1) + "/" + now.getFullYear();
+      box.innerHTML = '<div class="daily-head"><span class="daily-kicker">Sử hôm nay — ' + dateLabel + '</span>'
+        + '<span class="daily-streak">Chuỗi ngày: <b>' + (d.streak || 0) + '</b> &nbsp;•&nbsp; Tổng số ngày đã chơi: <b>' + (d.total || 0) + '</b></span></div>'
+        + '<h3>Một câu hỏi sử cho ngày hôm nay</h3>'
+        + '<p>Hôm nay mọi người chơi đều gặp cùng một câu — thuộc hành trình của <b>' + item.charName + '</b>, chương ' + item.chap + ' “' + item.chapTitle + '” (Cổng ' + item.kind + ').</p>'
+        + (done
+          ? '<p class="daily-result">' + (d.correct ? "Bạn đã trả lời đúng câu hôm nay. Hẹn gặp lại vào ngày mai!" : "Bạn đã trả lời câu hôm nay — đáp án đúng và giải thích vẫn xem lại được bên dưới. Mai quay lại để giữ chuỗi ngày nhé!") + '</p>'
+            + '<div class="daily-actions"><button class="btn small" id="daily-review">Xem lại câu hôm nay</button><button class="btn small gold" id="daily-share">Chia sẻ kết quả hôm nay</button></div>'
+          : '<div class="daily-actions"><button class="btn primary" id="daily-play">Trả lời câu hôm nay</button></div>')
+        + '<p class="copy-note" id="daily-note"></p>';
+      const playBtn = $("#daily-play");
+      if(playBtn) playBtn.addEventListener("click", ()=>openDaily(false));
+      const revBtn = $("#daily-review");
+      if(revBtn) revBtn.addEventListener("click", ()=>openDaily(true));
+      const shBtn = $("#daily-share");
+      if(shBtn) shBtn.addEventListener("click", shareDailyResult);
+    }
+    function openDaily(reviewOnly){
+      const item = dailyBank()[dailyIndex()];
+      const d = loadDaily();
+      const already = d.lastDate === todayStr();
+      openModal('<span class="kicker">Sử hôm nay — Cổng ' + item.kind + ' • ' + item.charName + ', chương ' + item.chap + '</span>'
+        + '<h3>' + (item.kind === "Đổi Vận" ? "Nhìn từ phía bên kia" : "Câu hỏi lịch sử") + '</h3>'
+        + (item.role ? '<p class="youare">' + item.role + '</p>' : '')
+        + '<p class="ink">' + item.q + '</p>'
+        + '<div class="choices">' + item.opts.map((o,i)=>'<button class="choice" data-i="'+i+'"' + (already || reviewOnly ? ' disabled' : '') + '>' + o + '</button>').join("") + '</div>'
+        + '<div class="feedback" id="fb"></div><div id="gate-foot"></div>');
+      const fb = $("#fb");
+      if(already || reviewOnly){
+        $("#modal").querySelectorAll(".choice").forEach(b=>{
+          const i = parseInt(b.dataset.i, 10);
+          if(i === item.a) b.classList.add("right");
+        });
+        fb.className = "feedback resultbox show";
+        fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>Đáp án đúng:</b> ' + item.opts[item.a] + '<br/>' + item.exp
+          + (already ? '<br/><b>Chuỗi ngày hiện tại: ' + d.streak + ' ngày.</b>' : '');
+        $("#gate-foot").innerHTML = '<div class="foot"><button class="btn primary" id="daily-close">Đóng</button></div>';
+        $("#daily-close").addEventListener("click", closeModal);
+        return;
+      }
+      let answered = false;
+      $("#modal").querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click", ()=>{
+        if(answered) return;
+        const i = parseInt(btn.dataset.i, 10);
+        const correct = i === item.a;
+        answered = true;
+        $("#modal").querySelectorAll(".choice").forEach(b=>{ b.disabled = true; if(parseInt(b.dataset.i,10) === item.a) b.classList.add("right"); });
+        if(!correct) btn.classList.add("wrong");
+        const st = loadDaily();
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        st.streak = (st.lastDate === todayStr(y)) ? (st.streak || 0) + 1 : 1;
+        st.total = (st.total || 0) + 1;
+        st.lastDate = todayStr();
+        st.correct = correct;
+        saveDaily(st);
+        trackEvent("su_hom_nay");
+        fb.className = "feedback resultbox show";
+        fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>' + (correct ? "Chính xác!" : "Chưa đúng — đáp án đúng đã được đánh dấu.") + '</b><br/>' + item.exp
+          + '<br/><b>Chuỗi ngày của bạn: ' + st.streak + ' ngày liên tiếp.</b> Quay lại ngày mai để giữ chuỗi!';
+        $("#gate-foot").innerHTML = '<div class="foot"><button class="btn" id="daily-share2">Chia sẻ kết quả</button><button class="btn primary" id="daily-close">Đóng</button></div>';
+        $("#daily-close").addEventListener("click", ()=>{ closeModal(); renderDailyCard(); });
+        $("#daily-share2").addEventListener("click", shareDailyResult);
+        renderDailyCard();
+      }));
+    }
+    function dailyShareText(){
+      const d = loadDaily();
+      const now = new Date();
+      const dateLabel = now.getDate() + "/" + (now.getMonth()+1) + "/" + now.getFullYear();
+      return "🏛 Sử hôm nay — Số Phận Vĩ Nhân (" + dateLabel + ")\n"
+        + (d.correct ? "🟩 Trả lời đúng" : "🟥 Chưa đúng") + " • Chuỗi " + (d.streak || 0) + " ngày liên tiếp\n"
+        + "Chơi tại: " + GAME_URL;
+    }
+    function shareDailyResult(){
+      const txt = dailyShareText();
+      trackEvent("chia_se");
+      if(navigator.share){
+        navigator.share({ title:"Sử hôm nay — Số Phận Vĩ Nhân", text:txt }).catch(()=>{});
+        return;
+      }
+      const done = ()=>{ const n = $("#daily-note") || $("#copy-note"); if(n) n.textContent = "Đã sao chép kết quả Sử hôm nay — hãy dán để chia sẻ!"; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+      } else fallbackCopy(txt, done);
+    }
+
     /* ---------- Khởi động ---------- */
     refreshHome();
+    (function(){
+      try{
+        const p = new URLSearchParams(window.location.search);
+        const nv = p.get("nv");
+        if(nv && charById(nv)){
+          const c = charById(nv);
+          renderDetail(nv);
+          showScreen("detail");
+          const kt = p.get("kt");
+          if(kt && c.endings[kt]){
+            const box = $("#detail-box");
+            if(box){
+              const note = document.createElement("div");
+              note.className = "hook-box";
+              note.style.marginBottom = "14px";
+              note.innerHTML = "<b>Thử thách từ một người bạn:</b> hãy mở kết thúc “" + c.endings[kt].title + "” của " + c.name + ". Gợi ý: kết thúc này cần chỉ số <b>" + STAT_NAMES[kt] + "</b> cao nhất khi khép lại chương 5.";
+              box.parentNode.insertBefore(note, box);
+            }
+          }
+        }
+      }catch(e){}
+    })();
     
