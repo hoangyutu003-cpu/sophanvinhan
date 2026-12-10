@@ -252,7 +252,7 @@
       return { L: lk.L, s: 1, hs: lk.hs || 1, label: lk.label || null, k: lk.k };
     }
     function portraitInner(c, lk, row, frame){
-      const cut = CHAR_CUT[c.id];
+      const cut = (lk && lk.art) || CHAR_CUT[c.id];
       if(cut){
         // Portrait lớn = chính mô hình pixel của nhân vật, crop bán thân trong khung vàng;
         // trả lời đúng (frame 3) mô hình phát sáng vàng ăn mừng.
@@ -790,7 +790,7 @@
         img.onload = ()=>{ try{ const ih = 280, iw = ih * (img.naturalWidth || 96) / (img.naturalHeight || 120); x.drawImage(img, W - 80 - iw, 170, iw, ih); }catch(e){} finish(); };
         img.onerror = finish;
         // Thẻ kết thúc dùng chính mô hình pixel của nhân vật
-        if(CHAR_CUT[c.id]) img.src = CHAR_CUT[c.id];
+        if(CHAR_CUT[c.id]) img.src = stageLook(c, c.chapters.length - 1).art || CHAR_CUT[c.id];
         else img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(spriteSVG(c, 0, 1, [96, 120], "", stageLook(c, 4)));
       }catch(e){
         const n = $("#copy-note"); if(n) n.textContent = "Không tạo được ảnh thẻ trên thiết bị này — bạn hãy dùng nút Sao chép thẻ kết quả nhé.";
