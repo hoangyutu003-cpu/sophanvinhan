@@ -631,3 +631,7 @@
   .player.st-run .walk-model .fig-img{visibility:hidden;animation:none}
   .player.st-run .walk-frames{visibility:visible}
 }
+
+.chapter-panorama{display:block;width:100%;height:83%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.stage[data-tod="dusk"] .chapter-panorama{filter:sepia(.12) saturate(.9)}
+.stage[data-tod="night"] .chapter-panorama{filter:brightness(.56) saturate(.67) hue-rotate(8deg)}
