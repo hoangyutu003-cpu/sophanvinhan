@@ -625,3 +625,9 @@
       .choice:hover{background:color-mix(in srgb,var(--gold-soft) 22%,var(--paper))}
       /* Nút chính trong hành động trang chủ luôn nổi nhất */
       .home-actions .btn.primary{box-shadow:5px 5px 0 rgba(35,32,48,.5)}
+.walk-model{display:inline-block;position:relative;vertical-align:bottom}
+.walk-frames{position:absolute;inset:0 -14%;background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .player.st-run .walk-model .fig-img{visibility:hidden;animation:none}
+  .player.st-run .walk-frames{visibility:visible}
+}

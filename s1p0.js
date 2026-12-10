@@ -537,7 +537,10 @@
       return '<img class="fig-img" src="' + cut + '" alt="" style="height:' + h + 'px">';
     }
     function figureHTML(c, lk){
-      return pixelModelHTML(c, lk, 120);
+      const still = pixelModelHTML(c, lk, 120);
+      if(!lk || !lk.art) return still;
+      const sheet = lk.art.replace("assets/", "assets/walk/");
+      return '<span class="walk-model">' + still + '<span aria-hidden="true" class="walk-frames" style="background-image:url(' + sheet + ')"></span></span>';
     }
 
     function renderChars(){
