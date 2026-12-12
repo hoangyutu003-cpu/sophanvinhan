@@ -625,16 +625,6 @@
       .choice:hover{background:color-mix(in srgb,var(--gold-soft) 22%,var(--paper))}
       /* Nút chính trong hành động trang chủ luôn nổi nhất */
       .home-actions .btn.primary{box-shadow:5px 5px 0 rgba(35,32,48,.5)}
-.walk-model{display:inline-block;position:relative;vertical-align:bottom}
-.walk-frames{position:absolute;inset:0 -14%;background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated;visibility:hidden;pointer-events:none}
-@media (prefers-reduced-motion:no-preference){
-  .player.st-run .walk-model .fig-img{visibility:hidden;animation:none}
-  .player.st-run .walk-frames{visibility:visible}
-}
-
-.chapter-panorama{display:block;width:100%;height:83%;object-fit:cover;object-position:center;image-rendering:pixelated}
-.stage[data-tod="dusk"] .chapter-panorama{filter:sepia(.12) saturate(.9)}
-.stage[data-tod="night"] .chapter-panorama{filter:brightness(.56) saturate(.67) hue-rotate(8deg)}
 /* ---------- Nhóm cải thiện vòng lặp: tiến độ, Sử hôm nay, biến cố, nhật ký sự kiện ---------- */
       .home-progress{max-width:920px;margin:14px auto 0;background:var(--card);border:3px solid var(--gold);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;text-align:center;font-size:14.5px;line-height:1.6;color:var(--ink)}
       .daily-card{max-width:860px;margin:22px auto 0;background:var(--card);border:3px solid var(--line);border-top:6px solid var(--green);padding:18px 22px;box-shadow:7px 7px 0 var(--shadow)}
@@ -663,3 +653,33 @@
         .home-progress{font-size:13.5px}
         .daily-actions .btn{flex:1 1 150px}
       }
+/* ---------- Nhóm B: XP/danh hiệu, sự kiện ngẫu nhiên, ôn câu sai, nhạc, chế độ khó ---------- */
+      .meta-panel{max-width:860px;margin:22px auto 0;background:var(--card);border:3px solid var(--line);border-top:6px solid var(--gold);padding:18px 22px;box-shadow:7px 7px 0 var(--shadow)}
+      .meta-panel h3{font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:22px;margin:0 0 4px;color:var(--red-dark)}
+      @media (prefers-color-scheme: dark){ .meta-panel h3{color:var(--gold-bright)} }
+      .meta-panel p{margin:6px 0;line-height:1.65;color:var(--ink-soft);font-size:14.5px}
+      .meta-panel p b{color:var(--ink)}
+      .xpbar{height:14px;border:2px solid var(--line);background:rgba(120,100,60,.22);margin:8px 0 4px}
+      .xpbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#d9ab3c 0 9px,#b08a2e 9px 11px);transition:width .5s steps(10)}
+      .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+      .meta-row .mlab{font-size:13px;font-weight:700;color:var(--ink-soft)}
+      .btn.mode-on{background:var(--indigo);border-color:var(--indigo-deep);color:#fdf3e3}
+      .golden-chip{border-color:var(--gold-bright);background:rgba(217,171,60,.30);font-weight:700}
+      .dv-item{border:2px solid var(--line);background:var(--paper);padding:12px 14px;margin-top:10px}
+      .dv-item h5{margin:0 0 4px;font-size:14.5px;color:var(--indigo)}
+      @media (prefers-color-scheme: dark){ .dv-item h5{color:#a9c0ee} }
+      .dv-item p{margin:4px 0;font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+      .dv-item p b{color:var(--ink)}
+      .review-item{border:2px solid var(--line);background:var(--paper);padding:12px 14px;margin-top:10px}
+      .review-item p{margin:4px 0 8px;font-size:14px;line-height:1.6;color:var(--ink)}
+      @media (max-width:560px){ .meta-panel{padding:16px 14px} .meta-row .btn{flex:1 1 140px} }
+.walk-model{display:inline-block;position:relative;vertical-align:bottom}
+.walk-frames{position:absolute;inset:0 -14%;background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .player.st-run .walk-model .fig-img{visibility:hidden;animation:none}
+  .player.st-run .walk-frames{visibility:visible}
+}
+
+.chapter-panorama{display:block;width:100%;height:83%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.stage[data-tod="dusk"] .chapter-panorama{filter:sepia(.12) saturate(.9)}
+.stage[data-tod="night"] .chapter-panorama{filter:brightness(.56) saturate(.67) hue-rotate(8deg)}

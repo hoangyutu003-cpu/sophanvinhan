@@ -6,96 +6,96 @@
       const r = rng(1234 + chapterIdx*777 + type.length*131);
       let s = '<svg class="bg" viewBox="0 0 2400 470" preserveAspectRatio="none" aria-hidden="true">';
       if(!illustrated){
-        if(type === "nui" || type === "chien"){
-          s += '<path d="M0 470 L0 356 L300 268 L560 350 L880 258 L1200 352 L1540 268 L1880 350 L2400 278 L2400 470 Z" fill="' + (type === "nui" ? "#54683f" : "#7d6248") + '" opacity=".5"/>';
-        } else if(type === "thanh"){
-          s += pxB(0, 322, 2400, 64, '#b39b6d');
-          s += pxB(0, 238, 2400, 86, '#a8895a');
-          s += pxB(0, 238, 2400, 8, '#8a6f45');
-          for(let x = 0; x < 2400; x += 64){ s += pxB(x, 220, 34, 18, '#a8895a') + pxB(x, 220, 34, 5, '#8a6f45'); }
-          // cổng thành pixel ở giữa nền
-          s += pxB(1060, 152, 280, 172, '#97825a') + pxB(1060, 152, 280, 12, '#7d6240');
-          s += pxB(1028, 140, 344, 14, '#7c4a26') + pxB(1052, 122, 296, 14, '#7c4a26') + pxB(1080, 104, 240, 14, '#8e2f28') + pxB(1112, 88, 176, 13, '#8e2f28');
-          s += pxB(1196, 56, 8, 34, '#5d3d1c') + pxB(1204, 58, 30, 13, '#c23a2e');
-          s += pxB(1156, 240, 88, 84, '#4c3a22') + pxB(1164, 252, 72, 72, '#241a0c');
-          s += pxB(1100, 198, 34, 24, '#6e5636') + pxB(1105, 203, 24, 14, '#ffd873');
-          s += pxB(1266, 198, 34, 24, '#6e5636') + pxB(1271, 203, 24, 14, '#ffd873');
-          // tháp canh + dây đèn lồng pixel
-          s += pxB(300, 198, 13, 126, '#7c5a30') + pxB(272, 186, 70, 13, '#8e2f28') + pxB(284, 172, 46, 13, '#a83a30') + pxB(305, 148, 4, 24, '#5d3d1c') + pxB(309, 150, 24, 11, '#c23a2e');
-          [[140,560],[1840,2280]].forEach(function(seg){
-            for(let i = 0; i <= 6; i++){ const t = i/6, lx = seg[0] + (seg[1]-seg[0])*t, ly = 268 + Math.sin(t*Math.PI)*22;
-              s += pxB(lx - 5, ly - 12, 10, 13, i % 2 ? '#c23a2e' : '#d9ab3c') + pxB(lx - 5, ly - 12, 10, 3, '#8a6d1f');
-              if(i > 0){ const px2 = seg[0] + (seg[1]-seg[0])*(i-.5)/6, py2 = 268 + Math.sin((i-.5)/6*Math.PI)*22 - 8; s += pxB(px2 - 14, py2, 28, 3, '#7c5a30'); }
-            }
-          });
+      if(type === "nui" || type === "chien"){
+        s += '<path d="M0 470 L0 356 L300 268 L560 350 L880 258 L1200 352 L1540 268 L1880 350 L2400 278 L2400 470 Z" fill="' + (type === "nui" ? "#54683f" : "#7d6248") + '" opacity=".5"/>';
+      } else if(type === "thanh"){
+        s += pxB(0, 322, 2400, 64, '#b39b6d');
+        s += pxB(0, 238, 2400, 86, '#a8895a');
+        s += pxB(0, 238, 2400, 8, '#8a6f45');
+        for(let x = 0; x < 2400; x += 64){ s += pxB(x, 220, 34, 18, '#a8895a') + pxB(x, 220, 34, 5, '#8a6f45'); }
+        // cổng thành pixel ở giữa nền
+        s += pxB(1060, 152, 280, 172, '#97825a') + pxB(1060, 152, 280, 12, '#7d6240');
+        s += pxB(1028, 140, 344, 14, '#7c4a26') + pxB(1052, 122, 296, 14, '#7c4a26') + pxB(1080, 104, 240, 14, '#8e2f28') + pxB(1112, 88, 176, 13, '#8e2f28');
+        s += pxB(1196, 56, 8, 34, '#5d3d1c') + pxB(1204, 58, 30, 13, '#c23a2e');
+        s += pxB(1156, 240, 88, 84, '#4c3a22') + pxB(1164, 252, 72, 72, '#241a0c');
+        s += pxB(1100, 198, 34, 24, '#6e5636') + pxB(1105, 203, 24, 14, '#ffd873');
+        s += pxB(1266, 198, 34, 24, '#6e5636') + pxB(1271, 203, 24, 14, '#ffd873');
+        // tháp canh + dây đèn lồng pixel
+        s += pxB(300, 198, 13, 126, '#7c5a30') + pxB(272, 186, 70, 13, '#8e2f28') + pxB(284, 172, 46, 13, '#a83a30') + pxB(305, 148, 4, 24, '#5d3d1c') + pxB(309, 150, 24, 11, '#c23a2e');
+        [[140,560],[1840,2280]].forEach(function(seg){
+          for(let i = 0; i <= 6; i++){ const t = i/6, lx = seg[0] + (seg[1]-seg[0])*t, ly = 268 + Math.sin(t*Math.PI)*22;
+            s += pxB(lx - 5, ly - 12, 10, 13, i % 2 ? '#c23a2e' : '#d9ab3c') + pxB(lx - 5, ly - 12, 10, 3, '#8a6d1f');
+            if(i > 0){ const px2 = seg[0] + (seg[1]-seg[0])*(i-.5)/6, py2 = 268 + Math.sin((i-.5)/6*Math.PI)*22 - 8; s += pxB(px2 - 14, py2, 28, 3, '#7c5a30'); }
+          }
+        });
+      }
+      // lớp giữa theo loại cảnh
+      if(type === "lang"){
+        s += pxB(0, 330, 2400, 28, '#87994c');
+        for(let x = 0; x < 2400; x += 200){ s += pxB(x, 330, 4, 28, '#74863e') + pxB(x + 30, 340, 120, 5, '#b3cc78', .55); }
+        for(let i = 0; i < 7; i++){ const x = 60 + i*335 + r()*80; s += house(x, 356, .9 + r()*.35); }
+        for(let i = 0; i < 9; i++){ const x = 120 + i*255 + r()*90; s += tree(x, 358, .8 + r()*.5, i % 3 === 0); }
+        // trâu pixel gặm cỏ
+        s += '<g>' + pxB(322, 318, 68, 20, '#5d5148') + pxB(312, 324, 18, 14, '#5d5148') + pxB(306, 316, 5, 9, '#d8cdb4') + pxB(315, 313, 5, 8, '#d8cdb4')
+           + pxB(330, 338, 7, 18, '#4c443c') + pxB(348, 338, 7, 18, '#4c443c') + pxB(366, 338, 7, 18, '#4c443c') + pxB(382, 338, 7, 18, '#4c443c')
+           + pxB(390, 320, 4, 18, '#5d5148') + pxB(318, 328, 3, 3, '#f6eed9') + '</g>';
+        // hàng rào tre pixel bên trái
+        s += pxB(36, 364, 394, 5, '#a8895a') + pxB(36, 377, 394, 5, '#a8895a');
+        for(let x = 44; x <= 424; x += 38){ s += pxB(x, 354, 6, 30, '#8a6f45'); }
+      } else if(type === "song"){
+        // cầu gỗ bậc thang pixel
+        for(let i = 0; i <= 10; i++){ const bx2 = 1690 + i*42, by2 = 306 - Math.sin(i/10*Math.PI)*42;
+          s += pxB(bx2, by2, 44, 8, '#8a6f45') + pxB(bx2 + 4, by2 + 8, 6, 22, '#77572f');
+          if(i % 2 === 0) s += pxB(bx2 + 16, by2 - 14, 5, 14, '#8a6f45');
         }
-        // lớp giữa theo loại cảnh
-        if(type === "lang"){
-          s += pxB(0, 330, 2400, 28, '#87994c');
-          for(let x = 0; x < 2400; x += 200){ s += pxB(x, 330, 4, 28, '#74863e') + pxB(x + 30, 340, 120, 5, '#b3cc78', .55); }
-          for(let i = 0; i < 7; i++){ const x = 60 + i*335 + r()*80; s += house(x, 356, .9 + r()*.35); }
-          for(let i = 0; i < 9; i++){ const x = 120 + i*255 + r()*90; s += tree(x, 358, .8 + r()*.5, i % 3 === 0); }
-          // trâu pixel gặm cỏ
-          s += '<g>' + pxB(322, 318, 68, 20, '#5d5148') + pxB(312, 324, 18, 14, '#5d5148') + pxB(306, 316, 5, 9, '#d8cdb4') + pxB(315, 313, 5, 8, '#d8cdb4')
-             + pxB(330, 338, 7, 18, '#4c443c') + pxB(348, 338, 7, 18, '#4c443c') + pxB(366, 338, 7, 18, '#4c443c') + pxB(382, 338, 7, 18, '#4c443c')
-             + pxB(390, 320, 4, 18, '#5d5148') + pxB(318, 328, 3, 3, '#f6eed9') + '</g>';
-          // hàng rào tre pixel bên trái
-          s += pxB(36, 364, 394, 5, '#a8895a') + pxB(36, 377, 394, 5, '#a8895a');
-          for(let x = 44; x <= 424; x += 38){ s += pxB(x, 354, 6, 30, '#8a6f45'); }
-        } else if(type === "song"){
-          // cầu gỗ bậc thang pixel
-          for(let i = 0; i <= 10; i++){ const bx2 = 1690 + i*42, by2 = 306 - Math.sin(i/10*Math.PI)*42;
-            s += pxB(bx2, by2, 44, 8, '#8a6f45') + pxB(bx2 + 4, by2 + 8, 6, 22, '#77572f');
-            if(i % 2 === 0) s += pxB(bx2 + 16, by2 - 14, 5, 14, '#8a6f45');
-          }
-          // mặt nước: dải xanh + vệt sáng pixel
-          s += pxB(0, 300, 2400, 12, '#557d9e') + pxB(0, 312, 2400, 82, '#6d97b8');
-          for(let i = 0; i < 34; i++){ s += pxB(r()*2360, 320 + r()*62, 16 + r()*30, 4, '#bcd9e8', .35 + r()*.35); }
-          s += pxB(0, 388, 2400, 6, '#557d9e', .5);
-          for(let i = 0; i < 4; i++){ const bx = 260 + i*560 + r()*160, by = 322 + r()*22;
-            s += pxB(bx - 4, by + 16, 104, 5, '#ffffff', .25);
-            s += pxB(bx, by, 96, 7, '#96622f') + pxB(bx + 8, by + 7, 80, 9, '#7a4b26') + pxB(bx + 16, by + 16, 64, 5, '#5d3a1e');
-            s += pxB(bx + 45, by - 44, 5, 44, '#5d3d1c');
-            s += pxB(bx + 50, by - 44, 34, 9, '#f6eed9') + pxB(bx + 50, by - 33, 27, 10, '#f6eed9') + pxB(bx + 50, by - 22, 19, 10, '#efe3c2') + pxB(bx + 50, by - 12, 11, 9, '#efe3c2');
-            if(i === 1){ s += pxB(bx + 18, by - 14, 8, 6, '#c9a86a') + pxB(bx + 19, by - 20, 6, 7, '#f0c297') + pxB(bx + 16, by - 8, 12, 9, '#31497a') + pxB(bx + 26, by - 6, 15, 3, '#5d3d1c'); }
-          }
-          for(let i = 0; i < 6; i++){ const x = 200 + i*380 + r()*80; s += tree(x, 302, .7 + r()*.4, i % 2 === 0); }
-          for(let i = 0; i < 12; i++){ const rx2 = 60 + i*195 + r()*70;
-            s += pxB(rx2, 284, 4, 22, '#5d7f52') + pxB(rx2 + 8, 278, 4, 28, '#5d7f52') + pxB(rx2 + 16, 282, 4, 24, '#5d7f52'); }
-        } else if(type === "thanh"){
-          for(let i = 0; i < 6; i++){ const x = 90 + i*390 + r()*70; if(x > 1000 && x < 1420) continue; s += house(x, 358, .95 + r()*.3); }
-          for(let i = 0; i < 7; i++){ const x = 160 + i*320 + r()*70; s += tree(x, 360, .75 + r()*.4, i % 3 === 1); }
-          for(let i = 0; i < 5; i++){ const lx = 180 + i*520 + r()*60;
-            s += pxB(lx - 4, 348, 8, 34, '#8d8378') + pxB(lx - 9, 336, 18, 13, '#6e685c') + pxB(lx - 5, 340, 10, 6, '#ffd873') + pxB(lx - 11, 330, 22, 6, '#54493a');
-          }
-        } else if(type === "chien"){
-          for(let i = 0; i < 7; i++){ const x = 80 + i*330 + r()*90;
-            s += pxB(x + 8, 344, 68, 14, '#cbb489') + pxB(x + 16, 330, 52, 14, '#cbb489') + pxB(x + 25, 316, 34, 14, '#bfae82') + pxB(x + 33, 303, 18, 13, '#b39b6d')
-               + pxB(x + 40, 284, 5, 20, '#5d3d1c') + pxB(x + 45, 286, 30, 12, '#9e2b25')
-               + pxB(x + 34, 330, 16, 28, '#6e5636');
-            s += pxB(x + 112, 284, 5, 74, '#5d3d1c') + pxB(x + 117, 286, 36, 13, '#b3402f') + pxB(x + 117, 299, 26, 10, '#a83a30');
-          }
-          [520, 1330, 2080].forEach(function(fx){
-            s += pxB(fx - 18, 362, 36, 6, 'rgba(70,45,10,.3)')
-               + pxB(fx - 15, 358, 30, 5, '#5d3d1c') + pxB(fx - 4, 354, 26, 5, '#5d3d1c')
-               + pxB(fx - 6, 336, 13, 20, '#e2703a') + pxB(fx - 2, 328, 8, 12, '#e2703a') + pxB(fx - 1, 340, 6, 14, '#f6c453');
-          });
-          [980, 1760].forEach(function(gx){
-            s += pxB(gx, 330, 4, 32, '#5d3d1c') + pxB(gx + 12, 322, 4, 40, '#5d3d1c') + pxB(gx + 24, 330, 4, 32, '#5d3d1c')
-               + pxB(gx - 1, 318, 6, 12, '#c8ccd2') + pxB(gx + 11, 310, 6, 12, '#c8ccd2') + pxB(gx + 23, 318, 6, 12, '#c8ccd2');
-          });
-        } else if(type === "nui"){
-          s += '<path d="M0 470 L0 364 L300 336 L620 360 L1250 352 L1900 360 L2400 350 L2400 470 Z" fill="#648052"/>';
-          for(let i = 0; i < 10; i++){ const x = 90 + i*235 + r()*80; s += pine(x, 356, .9 + r()*.6); }
-          // hang Pác Bó pixel: vòm đá bậc thang + miệng hang tối
-          s += pxB(258, 306, 144, 52, '#5a4632') + pxB(274, 294, 112, 12, '#5a4632') + pxB(292, 284, 76, 10, '#66523c')
-             + pxB(282, 316, 96, 42, '#17100a') + pxB(298, 326, 64, 32, '#0d0803');
-          // thác nước pixel
-          s += '<g class="wf">' + pxB(1544, 386, 52, 84, '#9cc8de') + pxB(1556, 386, 10, 84, '#e3f2f9', .85) + pxB(1576, 386, 8, 84, '#cfe8f3', .8) + pxB(1532, 462, 76, 8, '#dff0f8', .8) + '</g>';
-          for(let i = 0; i < 4; i++){ const bx3 = 1980 + i*90 + r()*30;
-            s += pxB(bx3, 302, 6, 84, '#4c7d3f') + pxB(bx3 - 14, 306, 16, 7, '#5d9150') + pxB(bx3 + 4, 322, 18, 7, '#5d9150') + pxB(bx3 - 12, 340, 15, 7, '#4c7d3f');
-          }
+        // mặt nước: dải xanh + vệt sáng pixel
+        s += pxB(0, 300, 2400, 12, '#557d9e') + pxB(0, 312, 2400, 82, '#6d97b8');
+        for(let i = 0; i < 34; i++){ s += pxB(r()*2360, 320 + r()*62, 16 + r()*30, 4, '#bcd9e8', .35 + r()*.35); }
+        s += pxB(0, 388, 2400, 6, '#557d9e', .5);
+        for(let i = 0; i < 4; i++){ const bx = 260 + i*560 + r()*160, by = 322 + r()*22;
+          s += pxB(bx - 4, by + 16, 104, 5, '#ffffff', .25);
+          s += pxB(bx, by, 96, 7, '#96622f') + pxB(bx + 8, by + 7, 80, 9, '#7a4b26') + pxB(bx + 16, by + 16, 64, 5, '#5d3a1e');
+          s += pxB(bx + 45, by - 44, 5, 44, '#5d3d1c');
+          s += pxB(bx + 50, by - 44, 34, 9, '#f6eed9') + pxB(bx + 50, by - 33, 27, 10, '#f6eed9') + pxB(bx + 50, by - 22, 19, 10, '#efe3c2') + pxB(bx + 50, by - 12, 11, 9, '#efe3c2');
+          if(i === 1){ s += pxB(bx + 18, by - 14, 8, 6, '#c9a86a') + pxB(bx + 19, by - 20, 6, 7, '#f0c297') + pxB(bx + 16, by - 8, 12, 9, '#31497a') + pxB(bx + 26, by - 6, 15, 3, '#5d3d1c'); }
         }
+        for(let i = 0; i < 6; i++){ const x = 200 + i*380 + r()*80; s += tree(x, 302, .7 + r()*.4, i % 2 === 0); }
+        for(let i = 0; i < 12; i++){ const rx2 = 60 + i*195 + r()*70;
+          s += pxB(rx2, 284, 4, 22, '#5d7f52') + pxB(rx2 + 8, 278, 4, 28, '#5d7f52') + pxB(rx2 + 16, 282, 4, 24, '#5d7f52'); }
+      } else if(type === "thanh"){
+        for(let i = 0; i < 6; i++){ const x = 90 + i*390 + r()*70; if(x > 1000 && x < 1420) continue; s += house(x, 358, .95 + r()*.3); }
+        for(let i = 0; i < 7; i++){ const x = 160 + i*320 + r()*70; s += tree(x, 360, .75 + r()*.4, i % 3 === 1); }
+        for(let i = 0; i < 5; i++){ const lx = 180 + i*520 + r()*60;
+          s += pxB(lx - 4, 348, 8, 34, '#8d8378') + pxB(lx - 9, 336, 18, 13, '#6e685c') + pxB(lx - 5, 340, 10, 6, '#ffd873') + pxB(lx - 11, 330, 22, 6, '#54493a');
+        }
+      } else if(type === "chien"){
+        for(let i = 0; i < 7; i++){ const x = 80 + i*330 + r()*90;
+          s += pxB(x + 8, 344, 68, 14, '#cbb489') + pxB(x + 16, 330, 52, 14, '#cbb489') + pxB(x + 25, 316, 34, 14, '#bfae82') + pxB(x + 33, 303, 18, 13, '#b39b6d')
+             + pxB(x + 40, 284, 5, 20, '#5d3d1c') + pxB(x + 45, 286, 30, 12, '#9e2b25')
+             + pxB(x + 34, 330, 16, 28, '#6e5636');
+          s += pxB(x + 112, 284, 5, 74, '#5d3d1c') + pxB(x + 117, 286, 36, 13, '#b3402f') + pxB(x + 117, 299, 26, 10, '#a83a30');
+        }
+        [520, 1330, 2080].forEach(function(fx){
+          s += pxB(fx - 18, 362, 36, 6, 'rgba(70,45,10,.3)')
+             + pxB(fx - 15, 358, 30, 5, '#5d3d1c') + pxB(fx - 4, 354, 26, 5, '#5d3d1c')
+             + pxB(fx - 6, 336, 13, 20, '#e2703a') + pxB(fx - 2, 328, 8, 12, '#e2703a') + pxB(fx - 1, 340, 6, 14, '#f6c453');
+        });
+        [980, 1760].forEach(function(gx){
+          s += pxB(gx, 330, 4, 32, '#5d3d1c') + pxB(gx + 12, 322, 4, 40, '#5d3d1c') + pxB(gx + 24, 330, 4, 32, '#5d3d1c')
+             + pxB(gx - 1, 318, 6, 12, '#c8ccd2') + pxB(gx + 11, 310, 6, 12, '#c8ccd2') + pxB(gx + 23, 318, 6, 12, '#c8ccd2');
+        });
+      } else if(type === "nui"){
+        s += '<path d="M0 470 L0 364 L300 336 L620 360 L1250 352 L1900 360 L2400 350 L2400 470 Z" fill="#648052"/>';
+        for(let i = 0; i < 10; i++){ const x = 90 + i*235 + r()*80; s += pine(x, 356, .9 + r()*.6); }
+        // hang Pác Bó pixel: vòm đá bậc thang + miệng hang tối
+        s += pxB(258, 306, 144, 52, '#5a4632') + pxB(274, 294, 112, 12, '#5a4632') + pxB(292, 284, 76, 10, '#66523c')
+           + pxB(282, 316, 96, 42, '#17100a') + pxB(298, 326, 64, 32, '#0d0803');
+        // thác nước pixel
+        s += '<g class="wf">' + pxB(1544, 386, 52, 84, '#9cc8de') + pxB(1556, 386, 10, 84, '#e3f2f9', .85) + pxB(1576, 386, 8, 84, '#cfe8f3', .8) + pxB(1532, 462, 76, 8, '#dff0f8', .8) + '</g>';
+        for(let i = 0; i < 4; i++){ const bx3 = 1980 + i*90 + r()*30;
+          s += pxB(bx3, 302, 6, 84, '#4c7d3f') + pxB(bx3 - 14, 306, 16, 7, '#5d9150') + pxB(bx3 + 4, 322, 18, 7, '#5d9150') + pxB(bx3 - 12, 340, 15, 7, '#4c7d3f');
+        }
+      }
       }
       // ===== Mặt đất: lát cắt đất nâu tím + thảm cỏ trên cùng, như đảo nổi trong ảnh mẫu =====
       s += pxB(0, 386, 2400, 84, '#5b4230');
@@ -294,7 +294,7 @@
         '<span class="who">'+c.name+'</span>'
         + '<span class="chap">Chương '+(S.chapterIdx+1)+'/5 — '+ch.title+(S.mode==="free"?' • Chơi tự do':'')+'</span>'
         + '<span class="score">Điểm: '+S.score+'</span>'
-        + '<div class="hud-btns"><button class="btn small ghost" id="hud-sulieu">Tư liệu lịch sử</button><button class="btn small ghost" id="hud-home">Trang chủ</button><button class="btn small ghost" id="hud-restart">Chơi lại từ đầu</button></div>'
+        + '<div class="hud-btns"><span id="hud-trade-slot"></span><button class="btn small ghost" id="hud-music" type="button">Nhạc: Tắt</button><button class="btn small ghost" id="hud-sulieu">Tư liệu lịch sử</button><button class="btn small ghost" id="hud-home">Trang chủ</button><button class="btn small ghost" id="hud-restart">Chơi lại từ đầu</button></div>'
         + '<div class="stats">'+STAT_KEYS.map(statBar).join("")+'</div>'
         + '<div class="gatepips"><span class="plab">Tiến độ chương:</span>'+pips+'</div>'
         + '<div class="artifacts"><span class="alab">Kỷ vật ('+S.artifacts.length+'/5):</span>'+arts+'</div>';
@@ -621,7 +621,9 @@
     function openQuizGate(kind){
       const ch = curChapter();
       const g = kind === 1 ? ch.g2 : ch.g3;
-      const maxPts = kind === 1 ? 100 : 200, secondPts = kind === 1 ? 60 : 120;
+      const diffMode = (typeof getDiffMode === "function") ? getDiffMode() : "kechuyen";
+      const ptsMul = diffMode === "sugia" ? 1.5 : 1;
+      const maxPts = Math.round((kind === 1 ? 100 : 200) * ptsMul), secondPts = Math.round((kind === 1 ? 60 : 120) * ptsMul);
       let attempts = 0, hintUsed = false;
       const head = '<div class="dlg-flex">' + portraitSVG(curChar(), stageLook(curChar(), S.chapterIdx), 0, 0, 'quiz-port')
         + '<div class="dlg-main">'
@@ -641,12 +643,25 @@
         fb.className = "feedback hintbox show";
         fb.innerHTML = '<b>Gợi ý:</b> ' + g.hint;
       });
+      /* B7 — Chế độ khó: "Sử gia" ẩn nút gợi ý (điểm cao hơn 1,5 lần);
+         "Kể chuyện" tự mở sẵn gợi ý mà không bị giảm điểm. */
+      if(diffMode === "sugia"){
+        const hb0 = $("#btn-hint"); if(hb0) hb0.style.display = "none";
+        const hn = $("#modal .hnote"); if(hn) hn.textContent = "Chế độ Sử gia: không có gợi ý — trả lời đúng được cộng điểm cao hơn (×1,5). Trả lời sai không bị phạt tiến trình.";
+      } else {
+        const fb0 = $("#fb");
+        if(fb0){ fb0.className = "feedback hintbox show"; fb0.innerHTML = '<b>Gợi ý (chế độ Kể chuyện — xem thoải mái, không giảm điểm):</b> ' + g.hint; }
+        const hb1 = $("#btn-hint"); if(hb1) hb1.style.display = "none";
+      }
       $("#modal").querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click", ()=>{
         const i = parseInt(btn.dataset.i, 10);
         const fb = $("#fb");
         if(i === g.a){
           const pts = (attempts === 0 && !hintUsed) ? maxPts : secondPts;
           S.score += pts;
+          if(typeof addXP === "function") addXP(kind === 1 ? 10 : 20);
+          if(typeof sting === "function") sting("good");
+          if(kind === 2 && typeof recordDVAnswer === "function") recordDVAnswer(g);
           btn.classList.add("right");
           swapPortrait('quiz-port', curChar(), stageLook(curChar(), S.chapterIdx), 0, 3);
           $("#modal").querySelectorAll(".choice").forEach(b=>b.disabled = true);
@@ -655,13 +670,26 @@
           fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>Chính xác! +' + pts + ' điểm.</b><br/>' + g.exp;
           $("#gate-foot").innerHTML = gateDoneContinue();
           $("#gate-next").addEventListener("click", finishGate);
+          /* B6 — Nối Sử Liệu với game: qua cổng xong có thể rẽ sang đọc tư liệu liên quan rồi quay lại hành trình (tiến độ cổng đã được lưu khi bấm). */
+          (function(){
+            const foot = $("#gate-foot .foot"); if(!foot) return;
+            const b = document.createElement("button");
+            b.className = "btn"; b.type = "button"; b.textContent = "Đọc Sử Liệu liên quan";
+            b.addEventListener("click", ()=>{ window.__skipEventOnce = true; finishGate(); renderSulieu(); showScreen("sulieu"); if(typeof toastSulieuReturn === "function") toastSulieuReturn(); });
+            foot.insertBefore(b, foot.firstChild);
+          })();
           floatScore("+" + pts);
           renderHUD(); save();
         } else {
           attempts++;
+          S.chapterMistakes = (S.chapterMistakes || 0) + 1;
+          if(typeof recordWrong === "function") recordWrong(kind, g);
+          if(typeof sting === "function") sting("bad");
           btn.classList.add("wrong"); btn.disabled = true;
           fb.className = "feedback hintbox show";
-          fb.innerHTML = '<b>Chưa đúng — không sao cả.</b> Vĩ nhân cũng từng vấp ngã, và câu chuyện không bao giờ dừng lại vì một lần chọn sai. Hãy chọn lại!<br/>Gợi ý: ' + g.hint;
+          fb.innerHTML = '<b>Chưa đúng — không sao cả.</b> Vĩ nhân cũng từng vấp ngã, và câu chuyện không bao giờ dừng lại vì một lần chọn sai. Hãy chọn lại!'
+            + (diffMode === "sugia" ? '<br/><span style="font-size:13px">Chế độ Sử gia: không có gợi ý — hãy tự suy luận, hoặc ôn lại trong mục Sử Liệu của ' + curChar().name + ' sau khi qua cổng.</span>' : '<br/>Gợi ý: ' + g.hint)
+            + '<br/><span style="font-size:13px">Câu này đã được ghi vào mục <b>“Ôn lại câu đã sai”</b> trong trang Sử Liệu — và mục Sử Liệu của ' + curChar().name + ' có tư liệu liên quan nếu bạn muốn đọc kỹ hơn.</span>';
         }
       }));
     }
@@ -677,10 +705,17 @@
       const last = S.chapterIdx === 4;
       const ex = extraOf(c.id, S.chapterIdx);
       recordGallery(c.id, (g)=>{ if(S.artifacts.length > g.artifacts) g.artifacts = S.artifacts.length; });
+      /* B3 — Kỷ vật hiếm: qua cả 3 cổng của chương không sai lần nào → kỷ vật của chương được đóng dấu vàng trong Bảo tàng. */
+      const perfect = !(S.chapterMistakes > 0);
+      if(perfect && isNew){
+        recordGallery(c.id, (g)=>{ if(!Array.isArray(g.goldenChaps)) g.goldenChaps = []; if(!g.goldenChaps.includes(S.chapterIdx)) g.goldenChaps.push(S.chapterIdx); });
+      }
+      if(typeof addXP === "function") addXP(perfect ? 70 : 50);
       openModal('<div class="artifact-reveal"><div class="aseal">'+sealSVG()+'</div>'
         + '<span class="kicker">Hoàn thành tập '+(S.chapterIdx+1)+'</span>'
         + '<h3>'+(isNew ? 'Bạn nhận được kỷ vật: ' + ch.artifact : 'Chương hoàn thành!')+'</h3>'
         + '<p>'+(isNew ? 'Kỷ vật thứ ' + S.artifacts.length + ' trong bộ sưu tập của ' + c.name + ' đã được mở khóa.' : 'Kỷ vật của chương này đã có trong bộ sưu tập của bạn.') + '<br/>Điểm hiện tại: <b>' + S.score + '</b></p></div>'
+        + (perfect && isNew ? '<div class="hook-box"><b>★ Chương hoàn hảo — kỷ vật hiếm!</b> Bạn qua cả 3 cổng của chương này không sai một lần nào, nên kỷ vật “' + ch.artifact + '” được đóng dấu vàng trong Bảo tàng vĩ nhân.</div>' : '')
         + (ex.fact ? '<div class="fact-box"><span class="fact-tag fact">Sự thật lịch sử</span><b>Bạn có biết?</b> ' + ex.fact + '</div>' : '')
         + (!last && ex.hook ? '<div class="hook-box"><b>Tập sau — ' + c.chapters[S.chapterIdx+1].title + ':</b> ' + ex.hook + '</div>' : '')
         + '<div class="foot">'
@@ -692,7 +727,7 @@
         $("#cc-ending").addEventListener("click", ()=>{ closeModal(); showEnding(); });
       } else {
         $("#cc-next").addEventListener("click", ()=>{
-          S.chapterIdx += 1; S.gatesDone = [false,false,false]; save();
+          S.chapterIdx += 1; S.gatesDone = [false,false,false]; S.chapterMistakes = 0; save();
           closeModal(); buildStage(); openChapterIntro();
         });
         $("#cc-list").addEventListener("click", ()=>{ closeModal(); renderDetail(S.charId); showScreen("detail"); });
@@ -714,6 +749,9 @@
         if(!g.endings.includes(key)) g.endings.push(key);
         if(S.artifacts.length > g.artifacts) g.artifacts = S.artifacts.length;
       });
+      /* B3 — Ghi lại "kết thúc gần nhất" (chỉ số về nhì và khoảng cách) để lần sau người chơi có mục tiêu đuổi theo; cộng XP hoàn thành một đời. */
+      if(typeof recordLastRun === "function") recordLastRun(c, key);
+      if(!S.xpEndingGiven){ S.xpEndingGiven = true; if(typeof addXP === "function") addXP(100); save(); }
       const tl = (S.decisions || []).map((d,i)=>{
         if(!d) return "";
         return '<div class="tl-item"><span class="tl-chap">Chương '+(i+1)+' — '+c.chapters[i].title+'</span>'
@@ -728,6 +766,7 @@
         + '<p class="etext">'+end.text+'</p>'
         + '<div class="end-total">Tổng điểm: '+S.score+' &nbsp;•&nbsp; Kỷ vật: '+S.artifacts.length+'/5</div>'
         + endingProgressHTML()
+        + (typeof nearMissHTML === "function" ? nearMissHTML(c, key) : "")
         + lockedEndingsHTML(c, key)
         + '<div class="end-stats">' + STAT_KEYS.map(k=>barHTML(k, S.stats[k])).join("") + '</div>'
         + '<p style="color:var(--ink-soft)">Bộ kỷ vật: '+(artNames.length ? artNames.join(" • ") : "chưa có")+'</p>'
@@ -1039,97 +1078,3 @@
       const shBtn = $("#daily-share");
       if(shBtn) shBtn.addEventListener("click", shareDailyResult);
     }
-    function openDaily(reviewOnly){
-      const item = dailyBank()[dailyIndex()];
-      const d = loadDaily();
-      const already = d.lastDate === todayStr();
-      openModal('<span class="kicker">Sử hôm nay — Cổng ' + item.kind + ' • ' + item.charName + ', chương ' + item.chap + '</span>'
-        + '<h3>' + (item.kind === "Đổi Vận" ? "Nhìn từ phía bên kia" : "Câu hỏi lịch sử") + '</h3>'
-        + (item.role ? '<p class="youare">' + item.role + '</p>' : '')
-        + '<p class="ink">' + item.q + '</p>'
-        + '<div class="choices">' + item.opts.map((o,i)=>'<button class="choice" data-i="'+i+'"' + (already || reviewOnly ? ' disabled' : '') + '>' + o + '</button>').join("") + '</div>'
-        + '<div class="feedback" id="fb"></div><div id="gate-foot"></div>');
-      const fb = $("#fb");
-      if(already || reviewOnly){
-        $("#modal").querySelectorAll(".choice").forEach(b=>{
-          const i = parseInt(b.dataset.i, 10);
-          if(i === item.a) b.classList.add("right");
-        });
-        fb.className = "feedback resultbox show";
-        fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>Đáp án đúng:</b> ' + item.opts[item.a] + '<br/>' + item.exp
-          + (already ? '<br/><b>Chuỗi ngày hiện tại: ' + d.streak + ' ngày.</b>' : '');
-        $("#gate-foot").innerHTML = '<div class="foot"><button class="btn primary" id="daily-close">Đóng</button></div>';
-        $("#daily-close").addEventListener("click", closeModal);
-        return;
-      }
-      let answered = false;
-      $("#modal").querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click", ()=>{
-        if(answered) return;
-        const i = parseInt(btn.dataset.i, 10);
-        const correct = i === item.a;
-        answered = true;
-        $("#modal").querySelectorAll(".choice").forEach(b=>{ b.disabled = true; if(parseInt(b.dataset.i,10) === item.a) b.classList.add("right"); });
-        if(!correct) btn.classList.add("wrong");
-        const st = loadDaily();
-        const y = new Date(); y.setDate(y.getDate() - 1);
-        st.streak = (st.lastDate === todayStr(y)) ? (st.streak || 0) + 1 : 1;
-        st.total = (st.total || 0) + 1;
-        st.lastDate = todayStr();
-        st.correct = correct;
-        saveDaily(st);
-        trackEvent("su_hom_nay");
-        fb.className = "feedback resultbox show";
-        fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>' + (correct ? "Chính xác!" : "Chưa đúng — đáp án đúng đã được đánh dấu.") + '</b><br/>' + item.exp
-          + '<br/><b>Chuỗi ngày của bạn: ' + st.streak + ' ngày liên tiếp.</b> Quay lại ngày mai để giữ chuỗi!';
-        $("#gate-foot").innerHTML = '<div class="foot"><button class="btn" id="daily-share2">Chia sẻ kết quả</button><button class="btn primary" id="daily-close">Đóng</button></div>';
-        $("#daily-close").addEventListener("click", ()=>{ closeModal(); renderDailyCard(); });
-        $("#daily-share2").addEventListener("click", shareDailyResult);
-        renderDailyCard();
-      }));
-    }
-    function dailyShareText(){
-      const d = loadDaily();
-      const now = new Date();
-      const dateLabel = now.getDate() + "/" + (now.getMonth()+1) + "/" + now.getFullYear();
-      return "🏛 Sử hôm nay — Số Phận Vĩ Nhân (" + dateLabel + ")\n"
-        + (d.correct ? "🟩 Trả lời đúng" : "🟥 Chưa đúng") + " • Chuỗi " + (d.streak || 0) + " ngày liên tiếp\n"
-        + "Chơi tại: " + GAME_URL;
-    }
-    function shareDailyResult(){
-      const txt = dailyShareText();
-      trackEvent("chia_se");
-      if(navigator.share){
-        navigator.share({ title:"Sử hôm nay — Số Phận Vĩ Nhân", text:txt }).catch(()=>{});
-        return;
-      }
-      const done = ()=>{ const n = $("#daily-note") || $("#copy-note"); if(n) n.textContent = "Đã sao chép kết quả Sử hôm nay — hãy dán để chia sẻ!"; };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
-      } else fallbackCopy(txt, done);
-    }
-
-    /* ---------- Khởi động ---------- */
-    refreshHome();
-    (function(){
-      try{
-        const p = new URLSearchParams(window.location.search);
-        const nv = p.get("nv");
-        if(nv && charById(nv)){
-          const c = charById(nv);
-          renderDetail(nv);
-          showScreen("detail");
-          const kt = p.get("kt");
-          if(kt && c.endings[kt]){
-            const box = $("#detail-box");
-            if(box){
-              const note = document.createElement("div");
-              note.className = "hook-box";
-              note.style.marginBottom = "14px";
-              note.innerHTML = "<b>Thử thách từ một người bạn:</b> hãy mở kết thúc “" + c.endings[kt].title + "” của " + c.name + ". Gợi ý: kết thúc này cần chỉ số <b>" + STAT_NAMES[kt] + "</b> cao nhất khi khép lại chương 5.";
-              box.parentNode.insertBefore(note, box);
-            }
-          }
-        }
-      }catch(e){}
-    })();
-    

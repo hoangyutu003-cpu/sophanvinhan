@@ -1,0 +1,23 @@
+{
+  "name": "Số Phận Vĩ Nhân — Sống một đời vĩ nhân",
+  "short_name": "Số Phận Vĩ Nhân",
+  "description": "Game nhập vai lịch sử Việt Nam: sống trọn một đời của 5 vĩ nhân, quyết định của bạn viết nên số phận.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6eed9",
+  "theme_color": "#9e2b25",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
