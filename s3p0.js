@@ -207,6 +207,60 @@
           hit:"Giữ nước không chỉ là một trận đánh, mà là việc của cả một đời.",
           lose:"Di sản còn lại là nền độc lập vững chắc và bài thơ thần sông núi phương Nam." }]
     };
+    /* Tuyệt chiêu riêng của từng đối thủ. Tên chiêu là cơ chế game lấy cảm hứng
+       từ nhân vật và giai đoạn, không phải tên gọi hay trích dẫn lịch sử. */
+    const OPPONENT_SKILLS = {
+      "nghe-tax":{ name:"Sổ sưu đè nặng", color:"#d9ab3c" },
+      "steamship":{ name:"Sóng dữ viễn dương", color:"#4fd2ff" },
+      "versailles":{ name:"Gạt yêu sách khỏi nghị trình", color:"#8fb6ff" },
+      "japan-post":{ name:"Thiết quân luật Đông Dương", color:"#c9c27a" },
+      "french-expedition":{ name:"Tái chiếm bằng hỏa lực", color:"#ff7a3c" },
+      "tran-lieu":{ name:"Lời trăn trối rửa hận", color:"#d09aff" },
+      "ngot-luong":{ name:"Kỵ binh thảo nguyên xung phong", color:"#ff9a5c" },
+      "thoat-hoan":{ name:"Đại quân Nguyên vây hãm", color:"#ff6b5c" },
+      "o-ma-nhi":{ name:"Thuyền chiến xung phong", color:"#4fd2ff" },
+      "binh-thu":{ name:"Thiên biến trận đồ", color:"#7cc9ff" },
+      "han-me-linh":{ name:"Ách đô hộ siết chặt", color:"#b8c4d8" },
+      "to-dinh":{ name:"Cai trị tham tàn", color:"#ff7a5c" },
+      "luy-lau":{ name:"Thành cao hào sâu", color:"#d9ab3c" },
+      "dong-han":{ name:"Chiếu lệnh tái chiếm", color:"#d09aff" },
+      "ma-vien":{ name:"Đạo quân viễn chinh", color:"#ff4b3f" },
+      "truong-phuc-loan":{ name:"Quyền thần lũng đoạn", color:"#e0aaff" },
+      "chieu-tang":{ name:"Thủy quân Xiêm nã pháo", color:"#ffd873" },
+      "trinh-khai":{ name:"Phủ chúa điều binh", color:"#8fb6ff" },
+      "ton-si-nghi":{ name:"Đại quân áp cảnh", color:"#ff6b5c" },
+      "phu-xuan":{ name:"Trăm mối cải cách", color:"#7fe08a" },
+      "ly-court":{ name:"Kỷ cương cung đình", color:"#ffd873" },
+      "che-cu":{ name:"Tượng binh Chiêm Thành", color:"#ffb03a" },
+      "to-giam":{ name:"Ung Châu cố thủ", color:"#b8c4d8" },
+      "quach-quy":{ name:"Vạn tiễn tề phát", color:"#ffe9b0" },
+      "nam-quoc":{ name:"Ba mươi năm giữ nước", color:"#7cc9ff" }
+    };
+    /* Máu và sát thương gốc trong OPPONENTS đã tăng theo chương, nên ở đây
+       KHÔNG nhân thêm hệ số chương lên nữa (bản trước nhân hai lần: chương 5
+       máu ×1,5 và sát thương ×1,42 chồng lên số gốc đã cao nhất, xếp hụt
+       2 lần là đối thủ đầy tuyệt chiêu). Chương đầu được giảm nhẹ để làm
+       quen, học tập giảm thêm vì bị giới hạn số lượt; mọi chỉ số chỉ tăng
+       rất nhẹ theo cấp XP. Cân bằng theo mô phỏng bàn 8x8: sát thương trung
+       bình mỗi lượt khoảng 200 (chiến trận), 330 (học tập), 380 (đàm phán). */
+    function battleDifficultyFor(foe, chapterIdx, mode, playerLevel){
+      const level = playerLevel || (xpLevel(loadBMeta().xp || 0) + 1);
+      const bonus = Math.max(0, level - 1), ch = Math.max(0, Math.min(4, chapterIdx));
+      const hpScale = (mode === "study" ? [.75, .8, .85, .9, .92] : [.85, .9, .95, 1, 1])[ch];
+      const atkBase = mode === "study" ? 12 + ch * 7 : (foe.atk || 62 + ch * 14);
+      return {
+        chapter:ch + 1, playerLevel:level,
+        hp:Math.round(foe.hp * hpScale * (1 + bonus * .012) / 10) * 10,
+        atk:Math.round(atkBase * (1 + bonus * .015)),
+        energyGain:8 + ch * 2 + Math.floor(bonus / 3),
+        missBonus:10 + ch * 2 + Math.floor(bonus / 3),
+        ultDamage:mode === "study" ? 0 : Math.round((atkBase * 1.6 + 15) * (1 + bonus * .015)),
+        doubt:55 + ch * 25 + bonus * 3,
+        normalTiles:1 + Math.floor(ch / 2),
+        ultTiles:3 + ch,
+        ultTurns:ch >= 4 ? 3 : 2
+      };
+    }
     function skillOf(id){ return SKILLS[id]; }
     function legacyUnlocked(id){
       const g = loadGallery(); const e = g[id];
@@ -468,11 +522,12 @@
       const ch = curChapter();
       let g = kind === 1 ? ch.g2 : ch.g3;
       if(kind === 1 && typeof QUIZ_EXTRA !== "undefined"){
-        const extras = (QUIZ_EXTRA[S.charId] || []).slice();
+        const extras = eligibleQuizExtras(S.charId, S.chapterIdx).slice();
         const pool = [ch.g2];
         for(let i = 0; i < 2 && extras.length; i++) pool.push(extras.splice(Math.floor(Math.random() * extras.length), 1)[0]);
         g = pool[Math.floor(Math.random() * pool.length)];
       }
+      g = shuffledQuestion(g);
       const diffMode = (typeof getDiffMode === "function") ? getDiffMode() : "kechuyen";
       const ptsMul = diffMode === "sugia" ? 1.5 : 1;
       const maxPts = Math.round((kind === 1 ? 100 : 200) * ptsMul);
@@ -600,14 +655,14 @@
           let meritGain = Math.max(8, Math.round(pts / 5));
           let energyGain = firstTry ? 12 + S.streak * 3 : 6;
           if(lucky){ meritGain *= 2; energyGain *= 2; }
-          S.score += pts; S.merit += meritGain; addEnergy(energyGain); if(typeof questProgress === "function") questProgress("quiz", 1);
+          S.score += pts; S.merit += meritGain; addEnergy(energyGain); if(typeof questProgress === "function") questProgress("quiz", 1, S.charId + ":" + S.chapterIdx + ":quiz" + kind);
           let cardHtml = "";
           if(kind === 2){
             const type = ["heal","energy","strike"][S.chapterIdx % 3];
             S.cards[type] = (S.cards[type] || 0) + 1;
             cardHtml = '<span class="reward-chip">Thẻ ' + CARDS[type].name + ' (' + CARDS[type].desc + ' trong chiến trận)</span>';
           }
-          if(typeof addXP === "function") addXP(kind === 1 ? 10 : 20);
+          if(typeof addXP === "function") addXP(kind === 1 ? 10 : 20, S.charId + ":" + S.chapterIdx + ":quiz" + kind);
           if(typeof sting === "function") sting("good");
           if(kind === 2 && typeof recordDVAnswer === "function") recordDVAnswer(g);
           btn.classList.add("right");

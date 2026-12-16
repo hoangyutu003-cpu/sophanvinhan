@@ -302,7 +302,7 @@
       $("#hud-sulieu").addEventListener("click", ()=>{ save(); renderSulieu(); showScreen("sulieu"); });
       $("#hud-home").addEventListener("click", ()=>{ save(); showScreen("home"); refreshHome(); });
       $("#hud-restart").addEventListener("click", ()=>{
-        openConfirm("Chơi lại từ đầu?", "Toàn bộ tiến độ đã lưu sẽ bị xóa và bạn sẽ quay về màn hình chọn nhân vật.", ()=>{
+        openConfirm("Chơi lại từ đầu?", "Chỉ lượt chơi đang dở bị xóa và bạn sẽ quay về màn hình chọn nhân vật. Bảo tàng, XP, xu công trạng, shop và nhiệm vụ vẫn được giữ nguyên.", ()=>{
           clearSave(); S = null; renderChars(); showScreen("chars");
         });
       });
@@ -573,7 +573,7 @@
       closeModal();
       const idx = S.gatesDone.filter(Boolean).length;
       S.gatesDone[idx] = true;
-      trackEvent("mo_cong"); if(typeof questProgress === "function") questProgress("gate", 1);
+      trackEvent("mo_cong"); if(typeof questProgress === "function") questProgress("gate", 1, S.charId + ":" + S.chapterIdx + ":gate" + idx);
       refreshGateStates(); renderHUD(); save();
     }
     function openDecisionGate(){
@@ -625,7 +625,7 @@
     }
     function openQuizGate(kind){
       const ch = curChapter();
-      const g = kind === 1 ? ch.g2 : ch.g3;
+      const g = shuffledQuestion(kind === 1 ? ch.g2 : ch.g3);
       const diffMode = (typeof getDiffMode === "function") ? getDiffMode() : "kechuyen";
       const ptsMul = diffMode === "sugia" ? 1.5 : 1;
       const maxPts = Math.round((kind === 1 ? 100 : 200) * ptsMul), secondPts = Math.round((kind === 1 ? 60 : 120) * ptsMul);
@@ -664,7 +664,7 @@
         if(i === g.a){
           const pts = (attempts === 0 && !hintUsed) ? maxPts : secondPts;
           S.score += pts;
-          if(typeof addXP === "function") addXP(kind === 1 ? 10 : 20);
+          if(typeof addXP === "function") addXP(kind === 1 ? 10 : 20, S.charId + ":" + S.chapterIdx + ":quiz" + kind);
           if(typeof sting === "function") sting("good");
           if(kind === 2 && typeof recordDVAnswer === "function") recordDVAnswer(g);
           btn.classList.add("right");
@@ -701,7 +701,7 @@
 
     /* ---------- Hoàn thành chương & kết thúc ---------- */
     function completeChapter(){
-      if(typeof questProgress === "function") questProgress("chapter", 1);
+      if(typeof questProgress === "function") questProgress("chapter", 1, S.charId + ":" + S.chapterIdx);
       chapterEnding = true;
       const ch = curChapter(), c = curChar();
       const isNew = !S.artifacts.includes(S.chapterIdx);
@@ -710,27 +710,39 @@
       save(); renderHUD();
       const last = S.chapterIdx === 4;
       const ex = extraOf(c.id, S.chapterIdx);
-      recordGallery(c.id, (g)=>{ if(S.artifacts.length > g.artifacts) g.artifacts = S.artifacts.length; });
-      /* B3 — Kỷ vật hiếm: qua cả 3 cổng của chương không sai lần nào → kỷ vật của chương được đóng dấu vàng trong Bảo tàng. */
+      recordGallery(c.id, (g)=>{
+        const chaps = [S.chapterIdx];
+        if(S.mode === "story") for(let i = 0; i < S.chapterIdx; i++) chaps.push(i);
+        recordGalleryChapters(g, chaps);
+      });
+      const allDone = S.mode === "story" || completedChapters(c.id).length >= 5;
+      /* B3 — Kỷ vật hiếm: qua các cổng hỏi đáp của chương không sai lần nào → kỷ vật của chương được đóng dấu vàng trong Bảo tàng. */
       const perfect = !(S.chapterMistakes > 0);
-      if(perfect && isNew){
+      if(perfect){
         recordGallery(c.id, (g)=>{ if(!Array.isArray(g.goldenChaps)) g.goldenChaps = []; if(!g.goldenChaps.includes(S.chapterIdx)) g.goldenChaps.push(S.chapterIdx); });
       }
-      if(typeof addXP === "function") addXP(perfect ? 70 : 50);
+      if(typeof addXP === "function"){
+        addXP(50, S.charId + ":" + S.chapterIdx + ":chuong");
+        if(perfect) addXP(20, S.charId + ":" + S.chapterIdx + ":hoanhao");
+      }
       openModal('<div class="artifact-reveal"><div class="aseal">'+sealSVG()+'</div>'
         + '<span class="kicker">Hoàn thành tập '+(S.chapterIdx+1)+'</span>'
         + '<h3>'+(isNew ? 'Bạn nhận được kỷ vật: ' + ch.artifact : 'Chương hoàn thành!')+'</h3>'
         + '<p>'+(isNew ? 'Kỷ vật thứ ' + S.artifacts.length + ' trong bộ sưu tập của ' + c.name + ' đã được mở khóa.' : 'Kỷ vật của chương này đã có trong bộ sưu tập của bạn.') + '<br/>Điểm hiện tại: <b>' + S.score + '</b></p></div>'
-        + (perfect && isNew ? '<div class="hook-box"><b>★ Chương hoàn hảo — kỷ vật hiếm!</b> Bạn qua các cổng hỏi đáp của chương này không sai một lần nào, nên kỷ vật “' + ch.artifact + '” được đóng dấu vàng trong Bảo tàng vĩ nhân.</div>' : '')
+        + (perfect ? '<div class="hook-box"><b>★ Chương hoàn hảo — kỷ vật hiếm!</b> Bạn qua các cổng hỏi đáp của chương này không sai một lần nào, nên kỷ vật “' + ch.artifact + '” được đóng dấu vàng trong Bảo tàng vĩ nhân.</div>' : '')
         + (ex.fact ? '<div class="fact-box"><span class="fact-tag fact">Sự thật lịch sử</span><b>Bạn có biết?</b> ' + ex.fact + '</div>' : '')
         + (!last && ex.hook ? '<div class="hook-box"><b>Tập sau — ' + c.chapters[S.chapterIdx+1].title + ':</b> ' + ex.hook + '</div>' : '')
         + '<div class="foot">'
+        + (last && !allDone ? '<div class="hook-box">Kết thúc và kỹ năng thừa kế chỉ mở khi bạn đã đi đủ cả 5 chương của ' + c.name + ' — hãy hoàn thành các chương còn thiếu trước nhé.</div>' : '')
         + (last
-            ? '<button class="btn primary" id="cc-ending">Xem kết thúc của số phận này →</button>'
+            ? (allDone ? '<button class="btn primary" id="cc-ending">Xem kết thúc của số phận này →</button>'
+                       : '<button class="btn primary" id="cc-list">Về danh sách chương</button>')
             : '<button class="btn" id="cc-list">Về danh sách chương</button><button class="btn primary" id="cc-next">Sang chương '+(S.chapterIdx+2)+' →</button>')
         + '</div>');
-      if(last){
+      if(last && allDone){
         $("#cc-ending").addEventListener("click", ()=>{ closeModal(); showEnding(); });
+      } else if(last){
+        $("#cc-list").addEventListener("click", ()=>{ closeModal(); renderDetail(S.charId); showScreen("detail"); });
       } else {
         $("#cc-next").addEventListener("click", ()=>{
           S.chapterIdx += 1; S.gatesDone = [false,false,false,false]; S.chapterMistakes = 0; S.skillUsedChapter = -1; S.legacyUsedChapter = -1; S.helperChapter = -1; save();
@@ -748,16 +760,16 @@
       const c = curChar();
       const key = topStatKey();
       const end = c.endings[key];
-      trackEvent("ket_thuc"); if(typeof questProgress === "function") questProgress("character", 1); if(typeof funnelLog === "function") funnelLog("hoan_thanh_nhan_vat", { char:S.charId });
+      trackEvent("ket_thuc"); if(typeof questProgress === "function") questProgress("character", 1, S.charId); if(typeof funnelLog === "function") funnelLog("hoan_thanh_nhan_vat", { char:S.charId });
       const alt = ALT_ENDINGS[c.id];
       const artNames = S.artifacts.map(i=>c.chapters[i].artifact);
       recordGallery(c.id, (g)=>{
         if(!g.endings.includes(key)) g.endings.push(key);
-        if(S.artifacts.length > g.artifacts) g.artifacts = S.artifacts.length;
+        recordGalleryChapters(g, S.artifacts.concat([S.chapterIdx]));
       });
       /* B3 — Ghi lại "kết thúc gần nhất" (chỉ số về nhì và khoảng cách) để lần sau người chơi có mục tiêu đuổi theo; cộng XP hoàn thành một đời. */
       if(typeof recordLastRun === "function") recordLastRun(c, key);
-      if(!S.xpEndingGiven){ S.xpEndingGiven = true; if(typeof addXP === "function") addXP(100); save(); }
+      if(!S.xpEndingGiven){ S.xpEndingGiven = true; if(typeof addXP === "function") addXP(100, "ketthuc:" + S.charId + ":" + key); save(); }
       const tl = (S.decisions || []).map((d,i)=>{
         if(!d) return "";
         return '<div class="tl-item"><span class="tl-chap">Chương '+(i+1)+' — '+c.chapters[i].title+'</span>'
@@ -1060,27 +1072,3 @@
     function loadDaily(){ try{ return JSON.parse(localStorage.getItem(DAILY_KEY)) || { lastDate:"", streak:0, total:0, correct:null }; }catch(e){ return { lastDate:"", streak:0, total:0, correct:null }; } }
     function saveDaily(d){ try{ localStorage.setItem(DAILY_KEY, JSON.stringify(d)); }catch(e){} }
     function dailyDoneToday(){ return loadDaily().lastDate === todayStr(); }
-    function renderDailyCard(){
-      const box = $("#daily-card");
-      if(!box) return;
-      const item = dailyBank()[dailyIndex()];
-      const d = loadDaily();
-      const done = d.lastDate === todayStr();
-      const now = new Date();
-      const dateLabel = now.getDate() + "/" + (now.getMonth()+1) + "/" + now.getFullYear();
-      box.innerHTML = '<div class="daily-head"><span class="daily-kicker">Sử hôm nay — ' + dateLabel + '</span>'
-        + '<span class="daily-streak">Chuỗi ngày: <b>' + (d.streak || 0) + '</b> &nbsp;•&nbsp; Tổng số ngày đã chơi: <b>' + (d.total || 0) + '</b></span></div>'
-        + '<h3>Một câu hỏi sử cho ngày hôm nay</h3>'
-        + '<p>Hôm nay mọi người chơi đều gặp cùng một câu — thuộc hành trình của <b>' + item.charName + '</b>, chương ' + item.chap + ' “' + item.chapTitle + '” (Cổng ' + item.kind + ').</p>'
-        + (done
-          ? '<p class="daily-result">' + (d.correct ? "Bạn đã trả lời đúng câu hôm nay. Hẹn gặp lại vào ngày mai!" : "Bạn đã trả lời câu hôm nay — đáp án đúng và giải thích vẫn xem lại được bên dưới. Mai quay lại để giữ chuỗi ngày nhé!") + '</p>'
-            + '<div class="daily-actions"><button class="btn small" id="daily-review">Xem lại câu hôm nay</button><button class="btn small gold" id="daily-share">Chia sẻ kết quả hôm nay</button></div>'
-          : '<div class="daily-actions"><button class="btn primary" id="daily-play">Trả lời câu hôm nay</button></div>')
-        + '<p class="copy-note" id="daily-note"></p>';
-      const playBtn = $("#daily-play");
-      if(playBtn) playBtn.addEventListener("click", ()=>openDaily(false));
-      const revBtn = $("#daily-review");
-      if(revBtn) revBtn.addEventListener("click", ()=>openDaily(true));
-      const shBtn = $("#daily-share");
-      if(shBtn) shBtn.addEventListener("click", shareDailyResult);
-    }

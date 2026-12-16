@@ -63,7 +63,8 @@
     }
     function progressFor(charId){
       const g = loadGallery(); const e = g[charId] || {};
-      let n = e.artifacts || 0;
+      const doneChaps = completedChapters(charId);
+      let n = doneChaps.length ? Math.max.apply(null, doneChaps) + 1 : 0;
       if(e.endings && e.endings.length) n = 5;
       if(S && S.charId === charId) n = Math.max(n, S.chapterIdx + 1);
       return n;
@@ -299,11 +300,21 @@
       return q;
     }
     function saveQuests(q){ try{ localStorage.setItem(QUEST_KEY, JSON.stringify(q)); }catch(e){} }
-    function questProgress(key, n){
+    /* Trong một kỳ tuần/tháng, cùng một cổng / chương / sự kiện chỉ tính một
+       lần cho nhiệm vụ — chơi lại một chương dễ không lấp đầy nhiệm vụ được,
+       nhưng kỳ mới lại tính từ đầu nên nhiệm vụ vẫn làm được mãi. */
+    function questProgress(key, n, uniqueId){
       const q = loadQuests(), per = questPeriods();
       [per.week, per.month].forEach(id=>{
         if(!q.periods[id]) q.periods[id] = { counters:{}, claimed:[] };
-        q.periods[id].counters[key] = (q.periods[id].counters[key] || 0) + n;
+        const st = q.periods[id];
+        if(uniqueId){
+          if(!st.seen) st.seen = {};
+          if(!Array.isArray(st.seen[key])) st.seen[key] = [];
+          if(st.seen[key].includes(uniqueId)) return;
+          st.seen[key].push(uniqueId);
+        }
+        st.counters[key] = (st.counters[key] || 0) + n;
       });
       /* dọn kỳ cũ riêng cho tuần và tháng, không bao giờ xóa kỳ đang chạy */
       [["w", 6], ["m", 3]].forEach(pair=>{
@@ -364,7 +375,7 @@
     const _origTrackE = trackEvent;
     trackEvent = function(name){
       _origTrackE(name);
-      if(name === "su_hom_nay") questProgress("daily", 1);
+      if(name === "su_hom_nay") questProgress("daily", 1, typeof todayStr === "function" ? todayStr() : null);
     };
     const _origMetaE = renderMetaPanel;
     renderMetaPanel = function(){

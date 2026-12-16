@@ -477,6 +477,183 @@
       };
       return '<svg viewBox="0 0 240 158" aria-hidden="true">' + (scenes[art] || scenes["luy-lau"])() + '</svg>';
     }
+    /* Nhân vật pixel đứng đối diện người chơi. Cảnh riêng của chương lùi ra
+       phía sau; tướng địch, quan lại, sứ giả hay người giữ thử thách ở tiền cảnh
+       có trang phục, mũ, vũ khí và màu riêng, cùng nét chibi pixel của game. */
+    const FOE_FIGHTERS = {
+      "nghe-tax":{ cloth:"#22355c", dark:"#14223e", cape:"#172844", trim:"#d9ab3c", accent:"#c22a2a", hat:"khan", weapon:"scroll", facial:"mustache", sash:"#c22a2a" },
+      "steamship":{ cloth:"#22355c", dark:"#16233e", cape:"#374151", trim:"#ffd873", accent:"#e8e0cc", hat:"captain", weapon:"telescope", facial:"beard", skin:"#d9a06f" },
+      "versailles":{ cloth:"#20242c", dark:"#11141b", cape:"#332845", trim:"#d9ab3c", accent:"#8fb6ff", hat:"top", weapon:"scroll", facial:"beard", glasses:true, skin:"#e2b18a" },
+      "japan-post":{ cloth:"#5c5a3d", dark:"#373625", cape:"#45432f", trim:"#d9ab3c", accent:"#c22a2a", hat:"japanese", weapon:"sword", sash:"#7c1f1b" },
+      "french-expedition":{ cloth:"#6b6a4d", dark:"#45432f", cape:"#3c473a", trim:"#ffd873", accent:"#22355c", hat:"pith", weapon:"rifle", facial:"mustache", sash:"#22355c", skin:"#e2b18a" },
+      "tran-lieu":{ cloth:"#4b1d3a", dark:"#2c1122", cape:"#35105e", trim:"#ffd873", accent:"#c22a2a", hat:"khan", weapon:"scroll", facial:"gray", sash:"#7c1f1b" },
+      "ngot-luong":{ cloth:"#374151", dark:"#1f2735", cape:"#5d3418", trim:"#ffd873", accent:"#c22a2a", hat:"mongol", weapon:"bow", facial:"beard", armor:"#6b7280" },
+      "thoat-hoan":{ cloth:"#7c1f1b", dark:"#4a1210", cape:"#35105e", trim:"#ffd873", accent:"#22355c", hat:"yuan", weapon:"saber", facial:"beard", armor:"#8f9bb8", shield:"#22355c", banner:"#7c1f1b" },
+      "o-ma-nhi":{ cloth:"#22355c", dark:"#16233e", cape:"#123a5c", trim:"#ffd873", accent:"#c22a2a", hat:"yuan", weapon:"saber", facial:"beard", armor:"#8f9bb8", shield:"#7c1f1b" },
+      "binh-thu":{ cloth:"#1f4d4a", dark:"#12302e", cape:"#22355c", trim:"#ffd873", accent:"#4fd2ff", hat:"strategist", weapon:"book", facial:"gray" },
+      "han-me-linh":{ cloth:"#20242c", dark:"#11141b", cape:"#374151", trim:"#c22a2a", accent:"#ffd873", hat:"han", weapon:"spear", armor:"#596273" },
+      "to-dinh":{ cloth:"#20242c", dark:"#11141b", cape:"#4a1210", trim:"#ffd873", accent:"#c22a2a", hat:"official", weapon:"scroll", facial:"beard", sash:"#c22a2a" },
+      "luy-lau":{ cloth:"#374151", dark:"#1f2735", cape:"#20242c", trim:"#c22a2a", accent:"#ffd873", hat:"han", weapon:"spear", armor:"#6b7280", shield:"#20242c" },
+      "dong-han":{ cloth:"#332845", dark:"#1d1629", cape:"#20242c", trim:"#ffd873", accent:"#c22a2a", hat:"official", weapon:"scroll", facial:"mustache", banner:"#20242c" },
+      "ma-vien":{ cloth:"#20242c", dark:"#11141b", cape:"#6e0f1c", trim:"#ffd873", accent:"#c22a2a", hat:"han", weapon:"sword", facial:"beard", armor:"#8f9bb8", shield:"#7c1f1b", banner:"#20242c" },
+      "truong-phuc-loan":{ cloth:"#4b2a5e", dark:"#2c1738", cape:"#35105e", trim:"#ffd873", accent:"#c22a2a", hat:"mandarin", weapon:"fan", facial:"beard", sash:"#c22a2a" },
+      "chieu-tang":{ cloth:"#7c1f1b", dark:"#4a1210", cape:"#123a5c", trim:"#2477c9", accent:"#ffd873", hat:"siam", weapon:"sword", facial:"mustache", armor:"#d9ab3c", skin:"#c98a5a" },
+      "trinh-khai":{ cloth:"#22355c", dark:"#16233e", cape:"#172844", trim:"#ffd873", accent:"#d9ab3c", hat:"mandarin", weapon:"sword", facial:"mustache", sash:"#d9ab3c" },
+      "ton-si-nghi":{ cloth:"#22355c", dark:"#16233e", cape:"#6e0f1c", trim:"#ffd873", accent:"#c22a2a", hat:"qing", weapon:"saber", facial:"beard", armor:"#454b57", banner:"#c22a2a" },
+      "phu-xuan":{ cloth:"#7c1f1b", dark:"#4a1210", cape:"#5d3a16", trim:"#ffd873", accent:"#2f9e4f", hat:"mandarin", weapon:"book", facial:"mustache" },
+      "ly-court":{ cloth:"#7c1f1b", dark:"#4a1210", cape:"#22355c", trim:"#ffd873", accent:"#22355c", hat:"mandarin", weapon:"scroll", facial:"gray" },
+      "che-cu":{ cloth:"#7c1f1b", dark:"#4a1210", cape:"#5d3418", trim:"#2477c9", accent:"#ffd873", hat:"cham", weapon:"sword", armor:"#d9ab3c", skin:"#c98a5a" },
+      "to-giam":{ cloth:"#22355c", dark:"#16233e", cape:"#374151", trim:"#ffd873", accent:"#c22a2a", hat:"official", weapon:"sword", facial:"beard", shield:"#374151" },
+      "quach-quy":{ cloth:"#22355c", dark:"#16233e", cape:"#123a5c", trim:"#ffd873", accent:"#c22a2a", hat:"song", weapon:"bow", facial:"beard", armor:"#8f9bb8", banner:"#22355c" },
+      "nam-quoc":{ cloth:"#1f4d4a", dark:"#12302e", cape:"#22355c", trim:"#ffd873", accent:"#4fd2ff", hat:"mandarin", weapon:"scroll", facial:"gray" }
+    };
+    function foeFighterSVG(art){
+      const o = FOE_FIGHTERS[art] || FOE_FIGHTERS["luy-lau"];
+      const ink = "#180d22", skin = o.skin || "#e8b07d", trim = o.trim || "#ffd873";
+      const R = (x,y,w,h,f,s)=>'<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="3"' : '') + '/>';
+      const P = (p,f,s,w)=>'<polygon points="' + p + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="' + (w || 3) + '" stroke-linejoin="miter"' : '') + '/>';
+      const L = (d,c,w)=>'<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 3) + '" stroke-linecap="square" stroke-linejoin="miter"/>';
+      const C = (x,y,r,f,s)=>'<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="2.5"' : '') + '/>';
+      let b = "";
+      if(o.banner) b += R(112,6,5,112,"#2e1808") + C(114,5,5,trim,ink)
+        + P("117,10 136,16 129,28 136,40 117,44",o.banner,ink) + C(124,27,6,"#fff0c2",ink) + R(122,25,4,4,ink);
+      b += P("46,58 92,54 104,68 108,126 96,116 88,132 76,118 64,132 52,116 38,128 36,72",o.cape,ink,3.5)
+        + P("78,58 92,54 104,68 108,126 96,116 88,132 80,120","rgba(0,0,0,.22)");
+      if(o.weapon === "spear" || o.weapon === "staff"){
+        b += R(15,24,6,118,"#5d3418",ink);
+        b += o.weapon === "spear"
+          ? P("18,0 28,22 18,32 8,22","#e9f1fc",ink) + P("18,30 42,38 30,48 18,52",o.accent,ink) + L("M18 6 L18 28","#8f9bb8",3)
+          : C(18,18,10,trim,ink) + R(14,14,8,8,o.accent);
+      }
+      if(o.weapon === "bow") b += L("M30 32 C6 50 4 92 30 112","#6e421f",7) + L("M30 32 L30 112","#fff0c2",2.5)
+        + L("M58 72 L10 72","#8a5a2b",4) + P("4,72 18,65 18,79","#e9f1fc",ink,2) + P("58,72 48,64 52,72 48,80",o.accent,ink,2);
+      /* Chân và tà áo theo thế đứng chếch, mặt hướng về người chơi bên trái */
+      b += R(76,106,18,30,o.dark,ink) + R(48,106,18,30,o.dark,ink)
+        + R(52,112,5,20,"rgba(255,255,255,.14)") + R(80,112,5,20,"rgba(255,255,255,.10)")
+        + P("42,132 68,132 68,143 32,143 32,137","#24150c",ink) + P("74,132 100,132 108,143 74,143","#24150c",ink)
+        + R(38,134,18,4,trim) + R(80,134,16,4,trim)
+        + P("40,90 94,90 103,123 86,123 76,108 66,123 33,123 36,100",o.cloth,ink,3.5)
+        + P("70,90 94,90 103,123 86,123 76,108 70,117","rgba(0,0,0,.20)")
+        + L("M38 116 L62 116 M72 116 L99 116",trim,3) + L("M52 96 L48 120 M82 96 L88 120","rgba(0,0,0,.35)",3)
+        + P("42,58 90,58 97,97 37,97 37,68",o.cloth,ink,3.5)
+        + P("72,58 90,58 97,97 72,97","rgba(0,0,0,.18)");
+      if(o.armor){
+        b += P("44,62 88,62 93,95 40,95",o.armor,ink,3.5)
+          + L("M42 71 L91 71 M41 80 L92 80 M40 89 L93 89","rgba(10,8,24,.58)",3)
+          + L("M53 63 L52 94 M80 63 L82 94","rgba(255,240,194,.38)",2.5);
+        [48,60,74,86].forEach(x=>[66,75,84].forEach(y=>{ b += R(x,y,4,4,trim); }));
+        b += P("66,66 78,78 66,91 54,78",trim,ink) + P("66,72 72,78 66,85 60,78",o.accent,ink,2)
+          + P("52,58 66,70 80,58 88,58 66,78 44,58","#fff0c2",ink,2.5);
+      } else {
+        b += P("51,58 66,76 81,58 90,58 66,86 42,58","#fff0c2",ink,2.5)
+          + L("M66 82 L66 96",trim,3) + P("66,76 74,84 66,93 58,84","none",trim,3)
+          + R(48,84,5,5,trim) + R(80,84,5,5,trim) + L("M45 68 L52 94 M88 68 L82 94","rgba(255,240,194,.28)",2.5);
+        if(o.sash) b += P("43,66 53,61 94,92 86,99",o.sash,ink,2.5);
+      }
+      b += R(37,94,60,11,o.dark,ink) + R(59,93,16,13,trim,ink) + R(64,97,6,5,ink)
+        + R(43,97,5,5,trim) + R(86,97,5,5,trim)
+        + P("88,66 105,70 115,95 102,102 90,85",o.cloth,ink,3.5) + R(101,97,13,13,skin,ink)
+        + P("84,54 105,61 110,77 90,79 81,66",o.armor || o.dark,ink,3.5)
+        + P("29,62 48,54 55,66 48,79 29,77 25,68",o.armor || o.dark,ink,3.5)
+        + R(34,64,6,6,trim) + R(94,64,6,6,trim) + R(43,70,5,5,o.accent) + R(86,70,5,5,o.accent);
+      if(o.shield) b += P("98,64 126,58 131,89 118,118 100,105 94,81",o.shield,ink,4)
+        + P("102,69 122,65 126,88 117,110 104,100 99,82","none",trim,3)
+        + C(112,88,11,"none",trim) + P("112,79 120,88 112,98 104,88",o.accent,ink,2);
+      b += P("44,66 28,74 15,91 25,102 42,89 51,78",o.cloth,ink,3.5)
+        + P("25,84 35,80 39,91 29,97",trim,ink,2.5);
+      /* Đầu chibi lớn, mắt nhìn sang trái */
+      b += R(58,53,18,13,skin,ink) + R(33,38,9,15,skin,ink) + R(90,38,9,15,skin,ink)
+        + P("40,19 90,19 95,30 93,54 82,67 50,67 38,54 36,30",skin,ink,3.5)
+        + P("77,19 90,19 95,30 93,54 82,67 75,67 79,42","rgba(120,64,32,.18)")
+        + R(42,50,8,5,"rgba(190,90,60,.28)") + R(82,50,7,5,"rgba(190,90,60,.20)")
+        + L("M43 38 L58 34 M70 34 L86 38",ink,4.5)
+        + R(45,40,13,9,"#fff6da",ink) + R(70,40,13,9,"#fff6da",ink)
+        + R(47,41,7,8,ink) + R(72,41,7,8,ink) + R(49,42,3,3,"#fff") + R(74,42,3,3,"#fff")
+        + L("M65 44 L60 53 L67 53","#b97a4e",3);
+      if(o.facial === "beard" || o.facial === "gray"){
+        const beard = o.facial === "gray" ? "#cfc7bb" : "#2a201c";
+        b += P("39,47 49,56 56,53 60,79 67,86 74,79 78,53 86,56 93,47 91,69 79,81 66,89 50,79 39,66",beard,ink,3)
+          + L("M54 62 L58 78 M67 64 L67 84 M80 62 L76 78",o.facial === "gray" ? "#8f887e" : "#574238",2.5)
+          + R(58,57,15,5,"#6e3327",ink);
+      } else if(o.facial === "mustache"){
+        b += P("49,56 66,51 83,56 79,65 66,60 53,65","#2a201c",ink,2.5) + R(59,62,13,4,"#6e3327");
+      } else b += R(56,59,16,5,"#6e3327",ink);
+      if(o.glasses) b += R(42,38,19,14,"none",ink) + R(68,38,19,14,"none",ink) + L("M61 43 L68 43 M42 42 L35 39 M87 42 L94 39",ink,3);
+      const hat = o.hat;
+      if(hat === "khan" || hat === "strategist"){
+        const hc = hat === "strategist" ? "#12302e" : "#1b1526";
+        b += P("37,29 41,12 57,5 82,7 95,15 93,31 78,24 57,26 44,33",hc,ink,3.5)
+          + L("M44 22 L88 18 M50 13 L84 11 M58 7 L56 25 M76 8 L78 24","#4a3a5e",3)
+          + P("88,13 110,19 96,31 86,25",hc,ink) + C(66,18,5,trim,ink);
+      } else if(hat === "official" || hat === "mandarin"){
+        b += hat === "official"
+          ? P("45,16 7,7 11,25 45,29","#241b33",ink,3.5) + P("87,16 125,7 121,25 87,29","#241b33",ink,3.5)
+          : P("45,18 12,29 19,40 45,31","#2a2138",ink,3.5) + P("87,18 120,29 113,40 87,31","#2a2138",ink,3.5);
+        b += R(43,7,46,25,"#171321",ink) + R(52,0,28,11,trim,ink) + R(39,27,54,7,"#171321",ink)
+          + C(66,18,7,trim,ink) + R(63,15,6,6,o.accent) + L("M48 12 L48 27 M84 12 L84 27","#4a3a5e",3);
+      } else if(hat === "mongol"){
+        b += R(33,25,13,34,"#6e4a2f",ink) + R(88,25,13,34,"#54351f",ink)
+          + P("36,31 40,12 54,5 82,5 95,13 95,33 81,26 50,26","#4a3428",ink,3.5)
+          + R(42,8,48,8,"#8a6a4a") + R(62,-2,8,12,o.accent,ink) + C(66,0,7,o.accent,ink) + R(48,24,36,5,trim);
+      } else if(hat === "yuan" || hat === "han" || hat === "song"){
+        if(hat === "song") b += P("44,18 14,2 20,28 44,31","#374151",ink,3.5) + P("88,18 118,2 112,28 88,31","#374151",ink,3.5);
+        b += P("37,32 43,14 66,2 89,14 95,32 81,26 51,26",hat === "han" ? "#20242c" : "#374151",ink,3.5)
+          + P("37,29 48,29 46,52 35,47",hat === "han" ? "#20242c" : "#374151",ink)
+          + P("85,29 95,29 98,47 87,52",hat === "han" ? "#20242c" : "#374151",ink)
+          + L("M46 20 L87 20 M66 5 L66 26","rgba(255,240,194,.42)",3) + C(66,18,6,trim,ink);
+        b += hat === "yuan"
+          ? P("66,2 94,-6 86,7 108,8 78,16 68,10",o.accent,ink,2.5)
+          : P("66,4 59,-14 73,-14 71,4",o.accent,ink,2.5);
+      } else if(hat === "qing"){
+        b += L("M94 28 C108 48 102 76 110 98","#171321",7) + R(104,96,10,14,"#171321",ink)
+          + R(27,27,80,8,"#20242c",ink) + P("40,28 46,8 86,8 94,28","#20242c",ink,3.5)
+          + R(43,21,47,7,o.accent) + C(66,5,7,trim,ink) + L("M50 12 L48 26 M66 9 L66 26 M82 12 L84 26","#4a5568",3);
+      } else if(hat === "cham" || hat === "siam"){
+        b += P(hat === "siam" ? "37,31 44,12 56,22 66,-12 77,22 89,10 95,31" : "37,31 40,8 52,20 66,-4 80,20 92,7 95,31","#d9ab3c","#6e4d08",3.5)
+          + R(36,27,60,9,"#b8861f",ink) + C(66,20,7,o.accent,ink) + R(45,22,6,6,"#2477c9") + R(82,22,6,6,"#2477c9")
+          + R(34,33,7,18,"#d9ab3c",ink) + R(92,33,7,18,"#d9ab3c",ink);
+      } else if(hat === "captain"){
+        b += P("38,29 43,10 58,5 84,7 94,15 92,30 76,25 50,25","#e8e0cc",ink,3.5)
+          + R(40,22,53,8,"#22355c") + P("42,29 66,29 58,37 28,36","#171321",ink) + C(66,17,6,trim,ink);
+      } else if(hat === "top"){
+        b += R(47,-4,39,38,"#20242c",ink) + R(47,22,39,8,"#4b2a5e") + R(32,31,70,7,"#171321",ink)
+          + R(54,0,7,28,"rgba(255,255,255,.16)") + C(78,26,5,trim,ink);
+      } else if(hat === "japanese"){
+        b += P("38,30 43,10 88,10 95,30 78,25 50,25","#5c5a3d",ink,3.5)
+          + P("40,29 68,29 60,37 26,36","#373625",ink) + R(42,22,50,6,"#373625")
+          + P("66,10 70,17 78,17 72,22 74,29 66,24 58,29 60,22 54,17 62,17",trim,ink,2);
+      } else if(hat === "pith"){
+        b += R(26,29,84,8,"#c9b078",ink) + P("39,30 44,9 58,4 82,6 94,15 94,30","#e7d7a8",ink,3.5)
+          + R(42,22,50,7,"#8a6d3a") + L("M66 6 L66 28 M50 10 L48 28 M82 10 L84 28","#b49a62",3) + R(62,0,9,8,"#c9b078",ink);
+      }
+      if(o.weapon === "sword"){
+        b += P("25,95 7,52 2,32 13,37 33,87","#e9f1fc",ink,3.5) + L("M10 42 L27 88","#8f9bb8",3)
+          + L("M15 89 L38 101",trim,7) + L("M25 95 L38 110","#4a2a0e",8) + C(40,112,6,o.accent,ink);
+      } else if(o.weapon === "saber"){
+        b += '<path d="M27 96 C7 90 -1 66 4 34 L16 40 C13 67 21 82 36 88 Z" fill="#e9f1fc" stroke="' + ink + '" stroke-width="3.5"/>'
+          + L("M17 90 L39 101",trim,7) + L("M27 96 L40 111","#4a2a0e",8) + C(42,113,6,o.accent,ink);
+      } else if(o.weapon === "rifle"){
+        b += L("M4 110 L84 67","#2b2118",8) + L("M66 77 L102 58","#596273",5)
+          + P("0,104 22,94 28,112 6,122","#6e421f",ink) + R(43,88,8,16,"#374151",ink) + L("M18 102 L76 71","#8a5a2b",3);
+      } else if(o.weapon === "scroll"){
+        b += R(7,86,48,24,"#f3e3bd",ink) + R(0,81,9,34,"#7c1f1b",ink) + R(53,81,9,34,"#7c1f1b",ink)
+          + L("M15 94 L45 94 M15 101 L38 101","#33415e",3) + R(40,98,10,10,"#c22a2a",ink);
+      } else if(o.weapon === "book"){
+        b += P("31,84 10,78 3,84 3,112 12,108 31,114 50,108 59,112 59,84 52,78","#7c1f1b",ink,3.5)
+          + P("31,82 14,77 8,81 8,107 16,104 31,109","#fff6da",ink,2.5)
+          + P("31,82 48,77 54,81 54,107 46,104 31,109","#f3e3bd",ink,2.5)
+          + L("M14 88 L26 90 M14 96 L26 98 M37 90 L49 88 M37 98 L49 96","#5b7ba8",2.5);
+      } else if(o.weapon === "fan"){
+        b += P("24,98 -2,58 12,48 22,62 34,48 48,60 38,98","#f3e3bd",ink,3.5)
+          + L("M24 98 L4 58 M24 98 L22 54 M24 98 L42 62","#8a6d3a",3) + C(23,76,7,"none",o.accent);
+      } else if(o.weapon === "telescope"){
+        b += L("M4 88 L34 79","#374151",11) + L("M30 80 L58 72",trim,8) + L("M54 73 L72 68","#22355c",6)
+          + C(5,88,8,"#4fd2ff",ink) + R(28,74,7,14,"#7c1f1b",ink);
+      }
+      b += R(14,91,15,15,skin,ink) + R(17,94,5,5,"rgba(120,64,32,.25)");
+      return '<svg viewBox="-4 -16 144 164" aria-hidden="true">' + b + '</svg>';
+    }
+
     /* Hình cắt cảnh tuyệt chiêu theo nhân vật */
     function ultArt(id){
       const waves = '<g stroke="#4fd2ff" stroke-width="7" stroke-linecap="square" opacity=".9"><path d="M0 168 L90 168 M130 180 L260 180 M300 166 L430 166 M470 180 L610 180 M650 168 L800 168 M60 150 L170 150 M520 148 L660 148"/></g>';

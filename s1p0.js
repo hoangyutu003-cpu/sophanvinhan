@@ -143,6 +143,67 @@
       g[charId] = g[charId] || { endings:[], alt:false, artifacts:0 };
       fn(g[charId]); saveGallery(g);
     }
+    /* Kỷ vật trong Bảo tàng ghi theo đúng chương đã hoàn thành, không chỉ đếm
+       số lượng (đếm số lượng sẽ hiện nhầm kỷ vật khi chơi chương sau trước,
+       và hụt kỷ vật khi đã đổi kỷ vật lấy Vận Mệnh). Dữ liệu cũ chỉ có số
+       lượng thì hiểu là các chương đầu, giữ nguyên những gì người chơi đã có. */
+    function galleryArtifacts(e){
+      if(!e) return [];
+      if(Array.isArray(e.artifactChaps))
+        return e.artifactChaps.filter((v,i,a)=>Number.isInteger(v) && v >= 0 && v <= 4 && a.indexOf(v) === i).sort((a,b)=>a-b);
+      const n = clamp(e.artifacts || 0, 0, 5), out = [];
+      for(let i = 0; i < n; i++) out.push(i);
+      return out;
+    }
+    function recordGalleryChapters(g, chaps){
+      const done = galleryArtifacts(g);
+      (chaps || []).forEach(i=>{ if(Number.isInteger(i) && i >= 0 && i <= 4 && !done.includes(i)) done.push(i); });
+      g.artifactChaps = done.sort((a,b)=>a-b);
+      g.artifacts = g.artifactChaps.length;
+    }
+    /* Chương đã hoàn thành của một nhân vật: Bảo tàng + lượt đang chơi/đã lưu.
+       Đã có kết thúc nghĩa là đã đi trọn hành trình; ở chế độ Cốt truyện, đứng
+       ở chương nào nghĩa là các chương trước đó đã qua. */
+    function completedChapters(charId){
+      const e = loadGallery()[charId];
+      if(e && Array.isArray(e.endings) && e.endings.length) return [0,1,2,3,4];
+      const done = galleryArtifacts(e);
+      [S, loadSave()].forEach(r=>{
+        if(!r || r.charId !== charId) return;
+        (r.artifacts || []).forEach(i=>{ if(Number.isInteger(i) && i >= 0 && i <= 4 && !done.includes(i)) done.push(i); });
+        if(r.mode === "story") for(let i = 0; i < (r.chapterIdx || 0); i++) if(!done.includes(i)) done.push(i);
+      });
+      return done.sort((a,b)=>a-b);
+    }
+    /* Chương mở dần theo thứ tự: không nhảy thẳng chương cuối lấy kết thúc
+       và kỹ năng thừa kế khi chưa chơi các chương trước. */
+    function chapterUnlocked(charId, idx){
+      if(idx <= 0) return true;
+      const done = completedChapters(charId);
+      return done.includes(idx) || done.includes(idx - 1);
+    }
+    /* Xáo trộn thứ tự đáp án mỗi lần mở câu hỏi, đáp án đúng được đánh dấu lại
+       theo vị trí mới. Có seedKey thì thứ tự cố định theo khóa đó (Sử hôm nay:
+       mọi người cùng một câu, cùng một thứ tự trong ngày, xem lại không đổi). */
+    function shuffledQuestion(g, seedKey){
+      if(!g || !Array.isArray(g.opts) || g.opts.length < 2) return g;
+      let rand = Math.random;
+      if(seedKey){
+        let h = 2166136261;
+        for(let i = 0; i < seedKey.length; i++){ h ^= seedKey.charCodeAt(i); h = Math.imul(h, 16777619); }
+        let seed = h >>> 0;
+        rand = ()=>{ seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+      }
+      const order = g.opts.map((_,i)=>i);
+      for(let i = order.length - 1; i > 0; i--){
+        const j = Math.floor(rand() * (i + 1));
+        const t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      const copy = Object.assign({}, g);
+      copy.opts = order.map(i=>g.opts[i]);
+      copy.a = order.indexOf(g.a);
+      return copy;
+    }
     function normalizeRun(r){
       if(!r) return r;
       if(!Array.isArray(r.decisions)) r.decisions = [];
@@ -219,7 +280,7 @@
     function galleryTotals(){
       const g = loadGallery();
       let ends = 0, alts = 0, arts = 0;
-      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ ends += (e.endings || []).length; if(e.alt) alts += 1; arts += e.artifacts || 0; } });
+      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ ends += (e.endings || []).length; if(e.alt) alts += 1; arts += galleryArtifacts(e).length; } });
       return { ends, alts, arts };
     }
     function renderHomeProgress(){
@@ -238,7 +299,7 @@
       S = normalizeRun(sv); enterStage(false);
     });
     $("#btn-delete-save").addEventListener("click", ()=>{
-      openConfirm("Xóa tiến độ đã lưu?", "Toàn bộ điểm số, chỉ số và kỷ vật của lượt chơi đang lưu sẽ bị xóa. Bạn không thể khôi phục sau khi xóa.", ()=>{
+      openConfirm("Xóa lượt chơi đang lưu?", "Chỉ lượt chơi đang dở (điểm số, chỉ số, chương đang đứng) bị xóa và không khôi phục được. Bảo tàng, XP, xu công trạng, shop và nhiệm vụ vẫn được giữ nguyên.", ()=>{
         clearSave(); if(S && !$("#screen-game").classList.contains("active")) S=null; refreshHome();
       });
     });
@@ -612,7 +673,7 @@
       detailCharId = charId;
       const c = charById(charId);
       const sv = loadSave();
-      const owned = (sv && sv.charId===charId) ? sv.artifacts : ((S && S.charId===charId) ? S.artifacts : []);
+      const owned = completedChapters(charId);
       const ageStrip = '<div class="age-strip"><h4>Hành trình từ nhỏ đến lớn — 5 mốc đời người</h4>'
         + '<p>Đây là mô hình pixel của nhân vật — đúng hình bạn sẽ gặp khi đi cảnh và trong các hộp thoại. Mô hình lớn lên qua từng chương: thuở nhỏ nhỏ nhắn như trẻ con, rồi cao lớn dần tới nguyên cỡ khi trưởng thành, mỗi mốc kèm nhãn tuổi của chương đó.</p>'
         + '<div class="age-steps">' + c.chapters.map((ch,i)=>'<div class="age-step"><span class="age-art">'+pixelModelHTML(c, stageLook(c, i), 100)+'</span><span class="age-lab">'+(ageLabel(c, i) || '')+'</span><span class="age-chap">Chương '+(i+1)+' — '+ch.title+'</span></div>').join("") + '</div></div>';
@@ -622,13 +683,14 @@
         + ageStrip
         + '<div class="mode-row"><button class="btn primary" id="btn-story">Chế độ Cốt truyện — từ chương 1</button>'
         + '<button class="btn" id="btn-goto-sulieu">Đọc Sử Liệu về '+c.name.split("—")[0].trim()+'</button></div>'
-        + '<p style="margin-top:12px">Hoặc chọn một chương bất kỳ để chơi tự do — điểm và chỉ số vẫn được cộng dồn trong lượt chơi này:</p></div>';
+        + '<p style="margin-top:12px">Hoặc chơi tự do một chương đã mở — chương mở dần theo thứ tự, qua chương trước mới tới chương sau, chương đã qua chơi lại lúc nào cũng được:</p></div>';
       $("#chap-list").innerHTML = c.chapters.map((ch,i)=>{
-        const done = owned.includes(i);
+        const done = owned.includes(i), unlocked = chapterUnlocked(charId, i);
         return '<div class="chap-card"><span class="chap-art">'+pixelModelHTML(c, stageLook(c, i), 92)+'</span><span class="meta">Chương '+(i+1)+' • '+ch.era+' • '+ch.place+(ageLabel(c, i) ? ' • Nhân vật '+ageLabel(c, i) : '')+'</span>'
           + '<h3>'+ch.title+'</h3><p>'+ch.summary+'</p>'
           + '<span class="art">Kỷ vật: <b>'+ch.artifact+'</b>'+(done?' &nbsp;<span class="done-tag">✓ Đã nhận</span>':'')+'</span>'
-          + '<button class="btn small gold" data-chap="'+i+'">Chơi chương này</button></div>';
+          + (unlocked ? '<button class="btn small gold" data-chap="'+i+'">' + (done ? 'Chơi lại chương này' : 'Chơi chương này') + '</button>'
+                      : '<button class="btn small" disabled>Khóa — qua chương ' + i + ' trước</button>') + '</div>';
       }).join("");
       $("#btn-story").addEventListener("click", ()=>{
         if(loadSave() && loadSave().charId !== charId){
@@ -646,6 +708,7 @@
       $("#btn-goto-sulieu").addEventListener("click", ()=>{ renderSulieu(); showScreen("sulieu"); });
       $("#chap-list").querySelectorAll("[data-chap]").forEach(b=>b.addEventListener("click", ()=>{
         const idx = parseInt(b.dataset.chap, 10);
+        if(!chapterUnlocked(charId, idx)) return;
         if(S && S.charId === charId){ S.mode = "free"; S.chapterIdx = idx; S.gatesDone = [false,false,false,false]; S.chapterMistakes = 0; S.skillUsedChapter = -1; S.legacyUsedChapter = -1; S.helperChapter = -1; }
         else { S = newRun(charId, "free", idx); }
         save(); enterStage(true);
@@ -670,7 +733,7 @@
     function renderMuseum(){
       const g = loadGallery();
       let totEnd = 0, totAlt = 0, totArt = 0;
-      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ totEnd += e.endings.length; if(e.alt) totAlt += 1; totArt += e.artifacts || 0; } });
+      CHARACTERS.forEach(c=>{ const e = g[c.id]; if(e){ totEnd += e.endings.length; if(e.alt) totAlt += 1; totArt += galleryArtifacts(e).length; } });
       $("#museum-box").innerHTML =
         '<p class="museum-total">Bạn đã mở <b>'+totEnd+'/20</b> kết thúc theo chỉ số và <b>'+totAlt+'/5</b> kết thúc giả định, sưu tầm <b>'+totArt+'/25</b> kỷ vật. Chơi lại với những lựa chọn khác ở Cổng Quyết Định để mở thêm kết thúc!</p>'
         + CHARACTERS.map(c=>{
@@ -680,9 +743,9 @@
             return '<span class="end-chip'+(has?'':' locked')+'">'+(has ? '✓ ' : '')+c.endings[k].title+'</span>';
           }).join("");
           const alt = ALT_ENDINGS[c.id];
-          const arts = c.chapters.map((cc,i)=>'<span class="artifact-chip'+((e.artifacts||0) > i ? '' : ' dim')+'">◆ '+cc.artifact+'</span>').join("");
+          const arts = c.chapters.map((cc,i)=>'<span class="artifact-chip'+(galleryArtifacts(e).includes(i) ? '' : ' dim')+'">◆ '+cc.artifact+'</span>').join("");
           return '<article class="museum-card"><div class="mhead"><span style="line-height:0">'+(CHAR_ART[c.id] ? '<img class="museum-art" src="'+CHAR_ART[c.id]+'" alt="">' : avatarSVG(c))+'</span>'
-            + '<div><h3>'+c.name+'</h3><span class="myrs">'+c.years+' • Kỷ vật: '+(e.artifacts||0)+'/5 • Kết thúc: '+e.endings.length+'/4'+(e.alt?' + giả định':'')+'</span></div></div>'
+            + '<div><h3>'+c.name+'</h3><span class="myrs">'+c.years+' • Kỷ vật: '+galleryArtifacts(e).length+'/5 • Kết thúc: '+e.endings.length+'/4'+(e.alt?' + giả định':'')+'</span></div></div>'
             + '<div class="mrow"><span class="mlab">Kỷ vật đã sưu tầm</span><div class="artifacts">'+arts+'</div></div>'
             + '<div class="mrow"><span class="mlab">Kết thúc theo chỉ số cao nhất</span><div>'+chips+'</div></div>'
             + '<div class="mrow"><span class="mlab">Kết thúc giả định</span><div><span class="end-chip alt'+(e.alt?'':' locked')+'">'+(e.alt ? '✓ ' : '')+alt.title+'</span></div></div>'

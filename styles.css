@@ -742,7 +742,9 @@
       .reward-box{margin-top:10px;border:2px solid var(--gold);background:rgba(217,171,60,.14);padding:10px 12px}
       .reward-box b{color:var(--ink)}
       .reward-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-      .reward-chip{font-size:12.5px;font-weight:800;border:2px solid var(--line);background:var(--card);padding:3px 9px}
+      .reward-chip{color:var(--ink);font-size:12.5px;font-weight:800;border:2px solid var(--line);background:var(--card);padding:3px 9px}
+      .modal.battle-modal .reward-chip{background:#fff6da;color:#2a173f;border-color:#d9ab3c}
+      .modal.battle-modal .reward-chip.luck{background:#e9dcff;color:#35105e;border-color:#a86ae0}
       .reward-chip.luck{border-color:#7b4bb0;background:rgba(123,75,176,.14)}
 
       /* ----- Trận đấu xếp kim cương: cảnh pixel theo chương + bàn 8x8 khung gỗ viền vàng,
@@ -760,25 +762,33 @@
       .battle-title h3{margin:1px 0 0;font-size:clamp(20px,5.4vw,27px);color:#ffd873;text-shadow:2px 2px 0 #7c1f1b,4px 4px 0 rgba(0,0,0,.35);line-height:1.15}
 
       /* Cảnh trận: panorama chương làm nền, nhân vật gốc bên trái, địch bên phải */
-      .battle-scene{position:relative;height:158px;border:3px solid #d9ab3c;box-shadow:inset 0 0 0 3px rgba(23,17,46,.85),4px 4px 0 rgba(0,0,0,.45);overflow:hidden;background:#31548f}
+      .battle-scene{position:relative;height:184px;border:3px solid #d9ab3c;box-shadow:inset 0 0 0 3px rgba(23,17,46,.85),4px 4px 0 rgba(0,0,0,.45);overflow:hidden;background:#31548f}
       .battle-scene .bpanorama{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;image-rendering:pixelated}
       .battle-scene .bshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,16,74,.30),transparent 34%,transparent 62%,rgba(16,9,34,.42));pointer-events:none}
       .battle-scene .bshadow{position:absolute;bottom:7px;height:13px;background:radial-gradient(ellipse at center,rgba(8,4,20,.55),transparent 68%);pointer-events:none}
       .battle-scene .bshadow.me{left:12px;width:118px}
       .battle-scene .bshadow.foe{right:6px;width:196px}
-      .battle-hero{position:absolute;left:20px;bottom:12px;height:128px;width:auto;z-index:3;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4));animation:btIdle 1.5s steps(2) infinite}
-      .battle-foe{position:absolute;right:10px;bottom:10px;width:min(47%,224px);z-index:2;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.42));animation:btIdle 1.7s steps(2) infinite reverse}
+      .battle-hero{position:absolute;left:20px;bottom:16px;height:142px;width:auto;z-index:3;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4));animation:btIdle 1.5s steps(2) infinite}
+      .battle-foe{position:absolute;right:4px;bottom:3px;width:min(54%,252px);height:178px;z-index:2}
       .battle-foe svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+      .foe-context{position:absolute;right:-8px;bottom:5px;width:100%;opacity:.46;filter:brightness(.72) saturate(.88) drop-shadow(3px 4px 0 rgba(0,0,0,.35));transform:translateX(18px) scale(.96);transform-origin:bottom right}
+      .foe-fighter{position:absolute;right:20px;bottom:13px;width:142px;height:164px;z-index:3;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.48));animation:btIdle 1.7s steps(2) infinite reverse;transform-origin:50% 100%}
+      .foe-fighter svg{width:100%;height:100%}
+      .foe-fighter::before{content:"";position:absolute;inset:18px 8px 2px;z-index:-1;opacity:0;background:radial-gradient(ellipse at center,rgba(255,75,63,.72),rgba(123,47,196,.38) 52%,transparent 72%);filter:blur(2px)}
+      .battle-foe.foe-ready .foe-fighter::before{opacity:1;animation:btFoeAura .55s steps(3) infinite}
+      @keyframes btFoeAura{0%,100%{transform:scale(.94)}50%{transform:scale(1.08)}}
       @keyframes btIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
       .battle-hero.lunge{animation:btLunge .46s steps(6)}
       @keyframes btLunge{0%{transform:none}35%{transform:translate(58px,-10px) scale(1.06)}55%{transform:translate(66px,-4px) scale(1.06)}100%{transform:none}}
-      .battle-foe.lunge{animation:btFoeLunge .46s steps(6)}
-      @keyframes btFoeLunge{0%{transform:none}35%{transform:translate(-46px,-8px)}55%{transform:translate(-54px,-2px)}100%{transform:none}}
-      .battle-hero.hurt,.battle-foe.hurt{animation:btHurt .42s steps(7)}
-      @keyframes btHurt{0%,100%{transform:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4))}25%{transform:translateX(7px);filter:brightness(2.4) saturate(.3)}50%{transform:translateX(-6px);filter:brightness(1.5) sepia(.6) hue-rotate(-30deg)}75%{transform:translateX(4px)}}
+      .battle-foe.lunge .foe-fighter{animation:btFoeLunge .5s steps(7)}
+      @keyframes btFoeLunge{0%{transform:none}28%{transform:translate(10px,2px) scale(.98)}52%{transform:translate(-58px,-9px) scale(1.05)}68%{transform:translate(-66px,-2px) scale(1.05)}100%{transform:none}}
+      .battle-foe.ulting .foe-fighter{animation:btFoeUlt .72s steps(9)}
+      @keyframes btFoeUlt{0%{transform:none}24%{transform:translate(14px,3px) scale(.96);filter:brightness(1.5) drop-shadow(0 0 16px rgba(255,75,63,.95))}50%{transform:translate(-76px,-16px) scale(1.12);filter:brightness(1.8) drop-shadow(0 0 22px rgba(255,216,115,1))}72%{transform:translate(-62px,-4px) scale(1.08)}100%{transform:none}}
+      .battle-hero.hurt,.battle-foe.hurt .foe-fighter{animation:btHurt .42s steps(7)}
+      @keyframes btHurt{0%,100%{transform:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4))}25%{transform:translateX(7px);filter:brightness(2.4) saturate(.3)}50%{transform:translateX(-6px);filter:brightness(1.5) sepia(.7) hue-rotate(-38deg) drop-shadow(0 0 13px rgba(255,40,32,.95))}75%{transform:translateX(4px);filter:brightness(1.25) sepia(.45) hue-rotate(-32deg)}}
       .battle-hero.healed{animation:btHealed .5s steps(6)}
       @keyframes btHealed{0%,100%{transform:none}40%{transform:translateY(-8px);filter:brightness(1.45) drop-shadow(0 0 14px rgba(110,230,140,.95))}}
-      .battle-foe.defeated{animation:btDefeated .7s steps(8) forwards}
+      .battle-foe.defeated .foe-fighter{animation:btDefeated .7s steps(8) forwards}
       @keyframes btDefeated{0%{transform:none;opacity:1}35%{transform:translate(10px,4px);filter:brightness(2.2)}100%{transform:translate(26px,26px) scale(.94);opacity:.18;filter:grayscale(.8) brightness(.7)}}
       .bvs{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-weight:700;font-size:17px;color:#ffe9b0;background:linear-gradient(180deg,#c94a1f,#7c1f1b);border:3px solid #ffd873;box-shadow:3px 3px 0 rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.35);padding:3px 10px 1px;letter-spacing:.06em}
       .bplate{position:absolute;bottom:5px;z-index:5;max-width:44%;font-size:11px;font-weight:800;color:#ffeec2;background:rgba(16,9,34,.82);border:2px solid #d9ab3c;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -788,6 +798,8 @@
       .foe-speech.show{opacity:1;transform:none}
       .foe-intro{display:flex;gap:8px;align-items:flex-start;border:2px solid #d9ab3c;background:rgba(10,6,24,.78);color:#f3e8ff;font-size:12.5px;line-height:1.45;padding:6px 9px;margin:8px 0 0}
       .foe-intro .foe-rank{flex:0 0 auto;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;color:#17092e;background:#ffd873;border:2px solid #7c1f1b;padding:2px 6px;white-space:nowrap}
+      .foe-skill-line{display:block;margin-top:4px;color:#ffd9d2}
+      .foe-skill-line b{color:#ff9a7a}
       .foe-result-line{font-weight:800;color:#ffd873!important}
 
       /* Thanh máu / uy tín: vệt trắng vơi chậm phía sau, rung khi trúng đòn */
@@ -803,17 +815,32 @@
       .bbar .hp-me{background:repeating-linear-gradient(90deg,#49d66b 0 10px,#25a24a 10px 13px)}
       .bbar .hp-foe{background:repeating-linear-gradient(90deg,#ef4b3f 0 10px,#b81f24 10px 13px)}
       .bbar .en-bar{background:repeating-linear-gradient(90deg,#4fd2ff 0 10px,#2477c9 10px 13px)}
+      .battle-subbar{display:grid;grid-template-columns:auto minmax(34px,1fr) auto;gap:6px;align-items:center;margin-top:5px;min-height:17px;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#cdbcf2;white-space:nowrap}
+      .battle-subbar .bbar{height:10px;border-width:2px}
+      .battle-subbar .foe-en-bar{background:repeating-linear-gradient(90deg,#ff7a3c 0 8px,#c2183a 8px 11px)}
+      .battle-subbar .sub-num{font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;color:#ffd873}
+      .battle-subbar.foe-energy{grid-template-columns:1fr auto;row-gap:3px}
+      .battle-subbar.foe-energy .foe-energy-label{grid-column:1;grid-row:1}
+      .battle-subbar.foe-energy .sub-num{grid-column:2;grid-row:1}
+      .battle-subbar.foe-energy .bbar{grid-column:1/-1;grid-row:2;height:12px}
+      .bhp.foe-ready{border-color:#ff7a3c;box-shadow:0 0 12px rgba(255,75,63,.65),inset 0 0 0 2px rgba(255,122,60,.35)}
+      .bhp.foe-ready .foe-energy-label{color:#ffab8a;animation:btFoeAura .55s steps(3) infinite}
+      .turn-state{color:#8fe8a8}.turn-state.foe{color:#ff9a7a}
       .bhp.bar-shake,.energy-box.bar-shake{animation:btBarShake .34s steps(7)}
       @keyframes btBarShake{0%,100%{transform:none}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
       .battle-log{min-height:38px;border:2px solid #5b4390;background:rgba(10,6,24,.72);color:#e9ddff;font-size:12.5px;line-height:1.45;padding:6px 10px;margin:6px 0 8px}
       .battle-log b{color:#ffd873}
+      /* Thanh máu + nhật ký lượt đấu dính trên đầu khi cuộn xuống bàn xếp */
+      .battle-sticky{position:sticky;top:0;z-index:40;background:#1d1233;padding:2px 0 2px;box-shadow:0 8px 12px rgba(10,6,24,.45)}
+      .battle-sticky .battle-hps{margin-top:6px}
+      .battle-sticky .battle-log{margin-bottom:6px}
       .battle-legend{display:flex;flex-wrap:wrap;gap:5px 7px;font-size:11.5px;font-weight:700;color:#e4d7ff;margin:10px 0 4px}
       .battle-legend .lg{display:inline-flex;align-items:center;gap:5px;border:2px solid #5b4390;background:rgba(10,6,24,.6);padding:2px 8px 2px 3px}
       .battle-legend .lg svg{width:20px;height:20px;display:block}
       .special-rules{font-size:11.5px;font-weight:700;color:#ffd873;text-align:center;margin:2px 0 2px;line-height:1.5}
 
       /* Bàn xếp: khung gỗ viền vàng, đinh góc */
-      .board-frame{position:relative;max-width:min(492px,max(300px,calc(100dvh - 500px)));margin:0 auto;padding:9px;border:4px solid #4a2a0e;
+      .board-frame{position:relative;max-width:min(492px,100%);margin:0 auto;padding:9px;border:4px solid #4a2a0e;
         background:
           radial-gradient(circle at 13px 13px,#ffe9b0 0 3px,#b08a2e 4px 6px,transparent 7px),
           radial-gradient(circle at calc(100% - 13px) 13px,#ffe9b0 0 3px,#b08a2e 4px 6px,transparent 7px),
@@ -848,6 +875,12 @@
       @keyframes btSpecGlow{0%,100%{filter:brightness(1.12) drop-shadow(0 0 4px rgba(255,216,115,.8))}50%{filter:brightness(1.42) drop-shadow(0 0 11px rgba(255,216,115,1))}}
       .tile.hintmove{outline:3px dashed #4fd2ff;outline-offset:1px;z-index:4;animation:btHint .55s steps(2) infinite}
       @keyframes btHint{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+      .tile.obscured{background:radial-gradient(circle at 36% 26%,#6d4a9e,#35205e 58%,#17092e);border-color:#0c0518}
+      .tile.obscured svg{opacity:0}
+      .tile-cover{position:absolute;inset:4px;z-index:3;display:grid;place-items:center;border:2px dashed rgba(255,216,115,.72);background:repeating-linear-gradient(45deg,rgba(16,7,30,.72) 0 6px,rgba(75,42,120,.72) 6px 12px);color:#ffd873;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:clamp(18px,5vw,28px);font-weight:700;text-shadow:2px 2px 0 #17092e;pointer-events:none}
+      .board-frame.foe-turn .match-board{filter:brightness(.62) saturate(.72);pointer-events:none}
+      .turn-badge{position:absolute;left:50%;top:-13px;z-index:35;transform:translateX(-50%) translateY(-5px);opacity:0;pointer-events:none;white-space:nowrap;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;color:#ffe9b0;background:linear-gradient(180deg,#c2183a,#6e0f1c);border:3px solid #ffd873;box-shadow:3px 3px 0 rgba(0,0,0,.55);padding:3px 11px 1px;transition:opacity .14s steps(3),transform .14s steps(3)}
+      .board-frame.foe-turn .turn-badge{opacity:1;transform:translateX(-50%)}
 
       /* Lớp hiệu ứng: hạt sáng, tia quét, chữ bay, combo */
       .board-fx,.battle-fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
@@ -862,6 +895,8 @@
       .fx-num.dmg{color:#ff7a5c}.fx-num.heal{color:#6fe89a}.fx-num.know{color:#7cc9ff}.fx-num.en{color:#d8b0ff;font-size:20px}.fx-num.hurt{color:#ff4b3f}
       .combo-banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:30;text-align:center;pointer-events:none;opacity:0}
       .combo-banner b{display:block;white-space:nowrap;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-weight:700;font-size:clamp(25px,8vw,46px);color:#ffd873;letter-spacing:.03em;text-shadow:3px 3px 0 #7c1f1b,-2px 2px 0 #17092e,2px -2px 0 #17092e,6px 6px 0 rgba(0,0,0,.45);line-height:1}
+      .combo-banner.long{width:min(94%,430px)}
+      .combo-banner.long b{white-space:normal;font-size:clamp(24px,7vw,38px);line-height:1.08}
       .combo-banner span{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:800;color:#ffeec2;background:rgba(16,9,34,.85);border:2px solid #d9ab3c;padding:2px 10px}
       .combo-banner.show{animation:btCombo .85s steps(10) forwards}
       @keyframes btCombo{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}38%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1.04)}}
@@ -904,12 +939,21 @@
       @keyframes btUcCharge{from{transform:translateX(-46%)}to{transform:translateX(8%)}}
       .ult-cutin .uc-art.wave{animation:btUcWave .9s steps(9) .1s both}
       @keyframes btUcWave{from{transform:translateY(55%)}55%{transform:translateY(-4%)}to{transform:none}}
+      .ult-cutin.foe-cutin{background:radial-gradient(circle at 50% 40%,rgba(154,24,48,.62),rgba(18,4,28,.96) 70%)}
+      .ult-cutin.foe-cutin .uc-band{background:linear-gradient(90deg,transparent,#35105e 10%,#a31232 50%,#35105e 90%,transparent)}
+      .ult-cutin .uc-foe-context{position:absolute;left:50%;bottom:-8px;z-index:1;width:min(94vw,640px);transform:translateX(-50%);opacity:.72;filter:brightness(.78) saturate(1.05);pointer-events:none}
+      .ult-cutin .uc-foe-context svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+      .ult-cutin .uc-foe{position:relative;z-index:3;width:min(66vw,318px);height:min(43vh,330px);filter:drop-shadow(7px 8px 0 rgba(0,0,0,.58)) drop-shadow(0 0 24px rgba(255,75,63,.72));animation:btUcFoe .48s steps(7)}
+      .ult-cutin.foe-cutin .uc-kick{background:rgba(16,4,24,.9);border:2px solid #ff7a3c;padding:4px 11px 2px;margin-top:0}
+      .ult-cutin .uc-foe svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+      @keyframes btUcFoe{from{transform:translateX(70vw)}60%{transform:translateX(-16px) scale(1.04)}to{transform:none}}
+      .ult-cutin .uc-foe-name{position:relative;z-index:4;margin-top:8px;max-width:92vw;text-align:center;font-size:13px;font-weight:800;color:#ffd9d2;background:rgba(16,4,24,.86);border:2px solid #ff7a3c;padding:4px 10px}
       @media (prefers-reduced-motion: reduce){
-        .tile,.battle-hero,.battle-foe,.ult-btn.ready,.ult-btn.ready::after,.tile.special,.tile.selected,.tile.hintmove{animation:none!important}
+        .tile,.battle-hero,.battle-foe,.foe-fighter,.foe-fighter::before,.ult-btn.ready,.ult-btn.ready::after,.tile.special,.tile.selected,.tile.hintmove,.bhp.foe-ready .foe-energy-label{animation:none!important}
         .tile.matched{animation:none;opacity:.25}
         .battle-wrap.shake,.bhp.bar-shake,.energy-box.bar-shake{animation:none}
         .combo-banner.show{animation:none;opacity:1}
-        .ult-cutin .uc-rays,.ult-cutin .uc-band,.ult-cutin .uc-hero,.ult-cutin .uc-name,.ult-cutin .uc-art{animation:none!important}
+        .ult-cutin .uc-rays,.ult-cutin .uc-band,.ult-cutin .uc-hero,.ult-cutin .uc-foe,.ult-cutin .uc-name,.ult-cutin .uc-art{animation:none!important}
         .bbar .ghost,.bbar .fill{transition:none}
         .foe-speech{transition:none}
       }
@@ -921,9 +965,14 @@
         .hud-extra{gap:5px}
       }
       @media (max-width:480px){
+        .overlay{padding:6px}
         .battle-wrap{padding-left:8px;padding-right:8px}
-        .battle-scene{height:148px}.battle-hero{height:118px;left:8px;bottom:14px}
-        .battle-foe{width:min(50%,182px);right:4px}
+        .battle-title{margin-bottom:6px;padding:5px 8px 4px}
+        .battle-scene{height:144px}.battle-hero{height:112px;left:8px;bottom:14px}
+        .battle-foe{width:min(58%,205px);height:142px;right:0}
+        .foe-fighter{width:112px;height:130px;right:12px;bottom:10px}
+        .battle-log{min-height:34px;max-height:66px;overflow:auto;font-size:11.5px}
+        .battle-subbar{font-size:8.5px;gap:4px}
         .battle-scene .bshadow.me{width:92px}.battle-scene .bshadow.foe{width:158px}
         .board-frame{padding:6px}
         .match-board{gap:3px;padding:4px}.tile{padding:1px;border-width:2px;border-radius:7px}

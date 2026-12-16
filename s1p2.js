@@ -1,6 +1,30 @@
 
-    function openDaily(reviewOnly){
+    function renderDailyCard(){
+      const box = $("#daily-card");
+      if(!box) return;
       const item = dailyBank()[dailyIndex()];
+      const d = loadDaily();
+      const done = d.lastDate === todayStr();
+      const now = new Date();
+      const dateLabel = now.getDate() + "/" + (now.getMonth()+1) + "/" + now.getFullYear();
+      box.innerHTML = '<div class="daily-head"><span class="daily-kicker">Sử hôm nay — ' + dateLabel + '</span>'
+        + '<span class="daily-streak">Chuỗi ngày: <b>' + (d.streak || 0) + '</b> &nbsp;•&nbsp; Tổng số ngày đã chơi: <b>' + (d.total || 0) + '</b></span></div>'
+        + '<h3>Một câu hỏi sử cho ngày hôm nay</h3>'
+        + '<p>Hôm nay mọi người chơi đều gặp cùng một câu — thuộc hành trình của <b>' + item.charName + '</b>, chương ' + item.chap + ' “' + item.chapTitle + '” (Cổng ' + item.kind + ').</p>'
+        + (done
+          ? '<p class="daily-result">' + (d.correct ? "Bạn đã trả lời đúng câu hôm nay. Hẹn gặp lại vào ngày mai!" : "Bạn đã trả lời câu hôm nay — đáp án đúng và giải thích vẫn xem lại được bên dưới. Mai quay lại để giữ chuỗi ngày nhé!") + '</p>'
+            + '<div class="daily-actions"><button class="btn small" id="daily-review">Xem lại câu hôm nay</button><button class="btn small gold" id="daily-share">Chia sẻ kết quả hôm nay</button></div>'
+          : '<div class="daily-actions"><button class="btn primary" id="daily-play">Trả lời câu hôm nay</button></div>')
+        + '<p class="copy-note" id="daily-note"></p>';
+      const playBtn = $("#daily-play");
+      if(playBtn) playBtn.addEventListener("click", ()=>openDaily(false));
+      const revBtn = $("#daily-review");
+      if(revBtn) revBtn.addEventListener("click", ()=>openDaily(true));
+      const shBtn = $("#daily-share");
+      if(shBtn) shBtn.addEventListener("click", shareDailyResult);
+    }
+    function openDaily(reviewOnly){
+      const item = shuffledQuestion(dailyBank()[dailyIndex()], "daily:" + todayStr() + ":" + dailyIndex());
       const d = loadDaily();
       const already = d.lastDate === todayStr();
       openModal('<span class="kicker">Sử hôm nay — Cổng ' + item.kind + ' • ' + item.charName + ', chương ' + item.chap + '</span>'

@@ -28,11 +28,20 @@
     function loadBMeta(){ try{ return Object.assign({ xp:0 }, JSON.parse(localStorage.getItem(BMETA_KEY)) || {}); }catch(e){ return { xp:0 }; } }
     function saveBMeta(m){ try{ localStorage.setItem(BMETA_KEY, JSON.stringify(m)); }catch(e){} }
     function xpLevel(xp){ let lv = 0; XP_LEVELS.forEach((t,i)=>{ if(xp >= t) lv = i; }); return lv; }
-    function addXP(n){
+    /* XP có sổ ghi theo mốc: mỗi cổng / chương / sự kiện / kết thúc chỉ cho XP
+       lần đầu, chơi lại cùng một chương không cày XP được nữa. Không có
+       uniqueId thì cộng như cũ. Trả về số XP thật sự đã cộng. */
+    function addXP(n, uniqueId){
       const m = loadBMeta(); const before = xpLevel(m.xp);
+      if(uniqueId){
+        if(!Array.isArray(m.xpAwarded)) m.xpAwarded = [];
+        if(m.xpAwarded.includes(uniqueId)) return 0;
+        m.xpAwarded.push(uniqueId);
+      }
       m.xp += n; saveBMeta(m);
       if(xpLevel(m.xp) > before && typeof floatScore === "function"){ /* lên cấp được thông báo ở panel trang chủ */ }
       renderMetaPanel();
+      return n;
     }
     function styleTitle(){
       const g = loadGallery(); const counts = { tri:0, dung:0, nhan:0, van:0 };
@@ -122,11 +131,18 @@
         { q:"Năm 1075, Lý Thường Kiệt chủ động đưa quân sang đất Tống theo chủ trương nào?", opts:["“Ngồi yên đợi giặc không bằng đánh trước để chặn thế mạnh của giặc”","Đánh nhanh thắng nhanh rồi rút về trong một ngày","Chỉ phòng thủ, tuyệt đối không ra khỏi biên giới","Nhờ nước khác đánh hộ"], a:0, hint:"Chủ trương này thường được gọi là “tiên phát chế nhân”.", exp:"Lý Thường Kiệt chủ trương “tiên phát chế nhân”: chủ động tấn công các căn cứ Ung châu, Khâm châu, Liêm châu của nhà Tống để phá thế chuẩn bị xâm lược, rồi rút về lập phòng tuyến Như Nguyệt." },
         { q:"Phòng tuyến Như Nguyệt của Lý Thường Kiệt nằm bên bờ con sông nào ngày nay?", opts:["Sông Cầu","Sông Hồng","Sông Đuống","Sông Thương"], a:0, hint:"Con sông chảy qua vùng Bắc Ninh – Bắc Giang.", exp:"Phòng tuyến Như Nguyệt được đắp dọc bờ nam sông Như Nguyệt — tức sông Cầu ngày nay — chặn đứng quân Tống trong nhiều tháng cho tới khi chúng phải rút lui năm 1077." } ]
     };
+    /* Câu phụ chỉ xuất hiện từ chương mà nội dung của câu đã tới (chỉ số chương
+       tính từ 0, cùng thứ tự với QUIZ_EXTRA) — không lộ chuyện của chương sau:
+       vd câu Bạch Đằng 1288 chỉ từ chương 4, câu chữ Nôm chỉ từ chương 5. */
+    const QUIZ_EXTRA_MIN = { hcm:[2,2,3], thd:[2,3,0], hbt:[2,3,0], qt:[3,3,4], ltk:[3,2,3] };
+    function eligibleQuizExtras(charId, chapterIdx){
+      return (QUIZ_EXTRA[charId] || []).filter((q,i)=>chapterIdx >= ((QUIZ_EXTRA_MIN[charId] || [])[i] || 0));
+    }
     const _origQuizGateB = openQuizGate;
     openQuizGate = function(kind){
       if(kind === 1 && typeof curChapter === "function" && S){
         const ch = curChapter();
-        const extras = (QUIZ_EXTRA[S.charId] || []).slice();
+        const extras = eligibleQuizExtras(S.charId, S.chapterIdx).slice();
         const pool = [ch.g2];
         for(let i = 0; i < 2 && extras.length; i++){ pool.push(extras.splice(Math.floor(Math.random() * extras.length), 1)[0]); }
         const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -205,7 +221,7 @@
       $("#modal").querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click", ()=>{
         const ch2 = ev.choices[parseInt(btn.dataset.i, 10)];
         STAT_KEYS.forEach(k=>{ if(ch2.d[k]) S.stats[k] = clamp(S.stats[k] + ch2.d[k], 0, 100); });
-        if(typeof addXP === "function") addXP(5);
+        if(typeof addXP === "function") addXP(5, S.charId + ":" + S.chapterIdx + ":duong");
         $("#modal").querySelectorAll(".choice").forEach(b=>b.disabled = true);
         btn.classList.add("right");
         const fb = $("#fb");
@@ -263,7 +279,7 @@
           S.artifacts.pop();
           S.stats.van = clamp(S.stats.van + 10, 0, 100);
           S.tradeChapter = S.chapterIdx;
-          if(typeof addXP === "function") addXP(5);
+          if(typeof addXP === "function") addXP(5, S.charId + ":" + S.chapterIdx + ":doivan");
           save(); renderHUD();
         });
     }
@@ -308,15 +324,15 @@
         + '<p>Danh hiệu cấp bậc: <b>' + XP_TITLES[lv] + '</b> (cấp ' + (lv + 1) + ') &nbsp;•&nbsp; Kinh nghiệm: <b>' + m.xp + ' XP</b>' + (next ? ' — còn ' + (next - m.xp) + ' XP nữa lên cấp tiếp theo' : ' — đã đạt cấp cao nhất') + '</p>'
         + '<div class="xpbar"><i style="width:' + pct + '%"></i></div>'
         + '<p>' + (st ? 'Danh hiệu lối chơi của bạn: <b>' + st + '</b> (mở cùng một kiểu kết thúc ở từ 2 nhân vật trở lên).' : 'Danh hiệu lối chơi sẽ xuất hiện khi bạn mở cùng một kiểu kết thúc ở từ 2 nhân vật trở lên.') + '</p>'
-        + '<p>XP nhận được khi trả lời đúng ở các cổng, qua chương hoàn hảo không sai lần nào (+70 XP), khép lại một đời (+100 XP) và ôn đúng câu đã sai (+10 XP).' + (wrong ? ' Bạn đang có <b>' + wrong + ' câu đã sai</b> chờ ôn lại trong trang Sử Liệu.' : '') + '</p>'
+        + '<p>XP nhận lần đầu ở mỗi cổng hỏi đáp, chương, sự kiện và kết thúc (chương hoàn hảo +70 XP, một kết thúc mới +100 XP, ôn đúng câu đã sai +10 XP); chơi lại cùng một chương không cộng XP lần nữa, Sử hôm nay vẫn cho XP mỗi ngày.' + (wrong ? ' Bạn đang có <b>' + wrong + ' câu đã sai</b> chờ ôn lại trong trang Sử Liệu.' : '') + '</p>'
         + '<div class="meta-row"><span class="mlab">Chế độ chơi:</span>'
         + '<button class="btn small' + (mode === "kechuyen" ? " mode-on" : "") + '" type="button" data-bmode="kechuyen">Kể chuyện — có gợi ý</button>'
         + '<button class="btn small' + (mode === "sugia" ? " mode-on" : "") + '" type="button" data-bmode="sugia">Sử gia — không gợi ý, điểm ×1,5</button></div>'
         + '<div class="meta-row"><span class="mlab">Nhạc chiptune (tự sinh, không dùng nhạc có bản quyền):</span>'
         + '<button class="btn small' + (loadBSettings().music ? " mode-on" : "") + '" type="button" id="meta-music">Nhạc: ' + (loadBSettings().music ? "Đang bật" : "Đang tắt") + '</button>'
         + '</div>'
-        + '<p style="font-size:13px">Bản mới còn có: sự kiện ngẫu nhiên xuất hiện ngẫu nhiên giữa các cổng, ngân hàng câu hỏi Tri Thức (mỗi lần mở cổng bốc 1 trong 3 câu), kỷ vật hiếm cho chương hoàn hảo và cơ chế ẩn “đổi kỷ vật lấy Vận Mệnh” mở từ chương 3.</p>'
-        + '<p style="font-size:13px"><b>Về mục “PWA / offline” của nhóm B:</b> bản này mới làm xong phần <b>thêm vào màn hình chính</b> (khai báo manifest + icon để trình duyệt cho cài như ứng dụng — bạn dùng menu của trình duyệt, chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”). Phần <b>chơi offline thì chưa có</b>: trang tĩnh một file này không đăng ký được service worker ở thư mục gốc để cache game, nên mất mạng vẫn phải tải lại trang như cũ.</p>';
+        + '<p style="font-size:13px">Mỗi chương có 4 cổng — Quyết Định, Tri Thức, Đổi Vận và sự kiện xếp kim cương với đối thủ riêng của giai đoạn đó. Câu hỏi phụ ở Cổng Tri Thức chỉ xuất hiện từ chương mà nội dung của câu đã tới, đáp án được xáo trộn mỗi lần mở; còn có sự kiện giữa đường, kỷ vật hiếm cho chương hoàn hảo và cơ chế “đổi kỷ vật lấy Vận Mệnh” mở từ chương 3.</p>'
+        + '<p style="font-size:13px"><b>Thêm vào màn hình chính:</b> dùng menu của trình duyệt, chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng” để mở game như một ứng dụng. Game vẫn cần mạng khi tải trang.</p>';
       panel.querySelectorAll("[data-bmode]").forEach(b=>b.addEventListener("click", ()=>setDiffMode(b.dataset.bmode)));
       const mm = $("#meta-music"); if(mm) mm.addEventListener("click", ()=>setMusic(!loadBSettings().music));
     }
@@ -332,7 +348,7 @@
     const _origRefreshHomeB = refreshHome;
     refreshHome = function(){ _origRefreshHomeB(); renderMetaPanel(); };
     const _origTrackB = trackEvent;
-    trackEvent = function(name){ _origTrackB(name); if(name === "su_hom_nay") addXP(15); };
+    trackEvent = function(name){ _origTrackB(name); if(name === "su_hom_nay") addXP(15, "daily:" + todayStr()); };
 
     /* ---------- Bảo tàng: kỷ vật hiếm, kết thúc gần nhất, câu Đổi Vận đã trả lời ---------- */
     const _origMuseumB = renderMuseum;
@@ -382,7 +398,8 @@
     };
     function openReviewQuestion(idx){
       const list = loadBList(BWRONG_KEY);
-      const item = list[idx]; if(!item) return;
+      if(!list[idx]) return;
+      const item = shuffledQuestion(list[idx]);
       openModal('<span class="kicker">Ôn lại câu đã sai — ' + item.charName + ' • ' + item.chapTitle + '</span>'
         + '<h3>Câu hỏi ' + item.kind + '</h3><p class="ink">' + item.q + '</p>'
         + '<div class="choices">' + item.opts.map((o,i)=>'<button class="choice" data-i="'+i+'">'+o+'</button>').join("") + '</div>'
@@ -395,10 +412,10 @@
           $("#modal").querySelectorAll(".choice").forEach(b=>b.disabled = true);
           const cur = loadBList(BWRONG_KEY).filter(x=>x.id !== item.id);
           saveBList(BWRONG_KEY, cur);
-          addXP(10);
+          const xpGot = addXP(10, "on:" + item.id);
           if(typeof sting === "function") sting("good");
           fb.className = "feedback resultbox show";
-          fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>Đúng rồi! +10 XP.</b><br/>' + item.exp;
+          fb.innerHTML = '<span class="fact-tag fact">Sự thật lịch sử</span><b>Đúng rồi!' + (xpGot ? ' +10 XP.' : '') + '</b><br/>' + item.exp;
           $("#gate-foot").innerHTML = '<div class="foot"><button class="btn primary" id="review-close">Đóng</button></div>';
           $("#review-close").addEventListener("click", ()=>{ closeModal(); renderSulieu(); });
         } else {

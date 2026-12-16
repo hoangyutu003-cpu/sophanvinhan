@@ -7,13 +7,21 @@
       const sk = SKILLS[S.charId];
       const ultUnlocked = S.chapterIdx >= sk.active.unlock;
       const TYPES = ["dung","tri","nhan","van"];
-      const B = { board:[], selected:null, busy:false, over:false, moves:0, extraTurns:0, stun:0,
-        maxHp:850 + S.stats.nhan * 7, foeMax:foe.hp };
       const mode = EVENT_TYPES[S.charId][S.chapterIdx];
+      const D = battleDifficultyFor(foe, S.chapterIdx, mode);
+      const foeSkill = OPPONENT_SKILLS[foe.art] || { name:"Ra đòn quyết định", color:"#ff7a3c" };
+      const B = { board:[], selected:null, busy:false, over:false, moves:0, extraTurns:0, stun:0,
+        maxHp:850 + S.stats.nhan * 7, foeMax:D.hp, foeEnergy:0, turn:"player",
+        obscured:new Set(), obscuredTurns:0, misses:0, foeUlts:0, itemUses:{ heal:0, extra:0 } };
       if(mode === "talk") B.maxHp = 800 + S.stats.nhan * 7;
       if(mode === "study") B.maxHp = 14;
       /* Máu từng đối thủ tăng dần theo chương; chương 5 luôn là thử thách lớn nhất */
       B.hp = B.maxHp; B.foe = B.foeMax;
+      const foeSkillEffect = mode === "study"
+        ? "trừ 1 lượt và che " + D.ultTiles + " ô trong " + D.ultTurns + " lượt"
+        : (mode === "talk"
+          ? "trừ khoảng " + D.ultDamage + " uy tín và tăng hoài nghi"
+          : "gây khoảng " + D.ultDamage + " sát thương");
       const modeLabel = mode === "war" ? "SỰ KIỆN CHIẾN TRẬN" : (mode === "talk" ? "SỰ KIỆN THUYẾT TRÌNH / ĐÀM PHÁN" : "SỰ KIỆN HỌC TẬP");
       const meLabel = mode === "war" ? c.name : (mode === "talk" ? "Uy tín & lòng dân" : "Lượt còn lại");
       const foeLabel = bt[1];
@@ -66,22 +74,25 @@
         + '<span class="bvs">' + (mode === "war" ? "VS" : (mode === "talk" ? "ĐÀM PHÁN" : "HỌC TẬP")) + '</span>'
         + '<span class="bshadow me"></span><span class="bshadow foe"></span>'
         + '<img class="battle-hero" id="battle-hero" src="' + heroArt + '" alt="' + c.name + '">'
-        + '<span class="battle-foe" id="battle-foe" role="img" aria-label="' + bt[1] + '">' + foeSVG(foe.art) + '</span>'
+        + '<span class="battle-foe" id="battle-foe" role="img" aria-label="' + bt[1] + '"><span class="foe-context">' + foeSVG(foe.art) + '</span><span class="foe-fighter">' + foeFighterSVG(foe.art) + '</span></span>'
         + '<span class="foe-speech" id="foe-speech" aria-live="polite"></span>'
         + '<span class="bplate me">' + c.name + '</span><span class="bplate foe" title="' + bt[1] + '">' + bt[1] + '</span></div>'
-        + '<div class="foe-intro"><span class="foe-rank">ĐỐI THỦ ' + (S.chapterIdx + 1) + '/5</span><span><b>' + bt[1] + '.</b> ' + foe.intro + '</span></div>'
-        + '<div class="battle-hps">'
-        + '<div class="bhp" id="bhp-me"><div class="bname"><span>' + meLabel + '</span><span id="hp-me-n"></span></div><div class="bbar"><i class="ghost" id="hp-me-g"></i><i class="fill hp-me" id="hp-me"></i></div></div>'
-        + '<div class="bhp" id="bhp-foe"><div class="bname"><span>' + foeLabel + '</span><span id="hp-foe-n"></span></div><div class="bbar"><i class="ghost" id="hp-foe-g"></i><i class="fill hp-foe" id="hp-foe"></i></div></div></div>'
-        + '<div class="battle-log" id="battle-log"></div>'
-        + '<div class="board-frame" id="board-frame"><div class="match-board" id="match-board" role="grid" aria-label="Bàn xếp kim cương 8 nhân 8"></div>'
+        + '<div class="foe-intro"><span class="foe-rank">ĐỐI THỦ ' + (S.chapterIdx + 1) + '/5</span><span><b>' + bt[1] + '.</b> ' + foe.intro
+        + '<span class="foe-skill-line"><b>Tuyệt chiêu “' + foeSkill.name + '”:</b> ' + foeSkillEffect + '. Độ khó chương ' + D.chapter + ', đã tăng nhẹ theo cấp XP ' + D.playerLevel + ' của bạn.</span></span></div>'
+        + '<div class="battle-sticky"><div class="battle-hps">'
+        + '<div class="bhp" id="bhp-me"><div class="bname"><span>' + meLabel + '</span><span id="hp-me-n"></span></div><div class="bbar"><i class="ghost" id="hp-me-g"></i><i class="fill hp-me" id="hp-me"></i></div>'
+        + '<div class="battle-subbar"><span class="turn-state" id="turn-state">LƯỢT CỦA BẠN</span><span></span><span class="sub-num">CẤP ' + D.playerLevel + '</span></div></div>'
+        + '<div class="bhp" id="bhp-foe"><div class="bname"><span>' + foeLabel + '</span><span id="hp-foe-n"></span></div><div class="bbar"><i class="ghost" id="hp-foe-g"></i><i class="fill hp-foe" id="hp-foe"></i></div>'
+        + '<div class="battle-subbar foe-energy" title="Tuyệt chiêu đối thủ: ' + foeSkill.name + ' — ' + foeSkillEffect + '"><span class="foe-energy-label">NĂNG LƯỢNG ĐỊCH</span><div class="bbar"><i class="fill foe-en-bar" id="foe-en-bar"></i></div><span class="sub-num" id="foe-en-n"></span></div></div></div>'
+        + '<div class="battle-log" id="battle-log"></div></div>'
+        + '<div class="board-frame" id="board-frame"><span class="turn-badge" id="turn-badge">LƯỢT ĐỐI THỦ</span><div class="match-board" id="match-board" role="grid" aria-label="Bàn xếp kim cương 8 nhân 8"></div>'
         + '<div class="board-fx" id="board-fx"></div><div class="combo-banner" id="combo-banner"></div></div>'
         + '<div class="battle-actions"><button class="ult-btn" type="button" id="btn-ult"></button>'
         + '<div class="energy-box" id="energy-box">NĂNG LƯỢNG<div class="bbar"><i class="fill en-bar" id="en-bar"></i></div><span id="en-n"></span></div></div>'
         + '<div class="battle-legend">' + legend + '</div>'
-        + '<p class="special-rules">Xếp 4 = ô dòng quét hàng/cột • Xếp L/T = ô bom nổ 3×3 • Xếp 5 = xoáy lớn • Xếp từ 4 ô được thêm lượt</p>'
+        + '<p class="special-rules">Xếp hụt = mất lượt, đối thủ ra đòn • Xếp từ 4 ô được thêm lượt • Xếp 4 = ô dòng • L/T = ô bom • Xếp 5 = xoáy lớn</p>'
         + '<div class="battle-items" id="battle-items"></div>'
-        + '<p class="battle-note">' + bt[2] + ' Vuốt hoặc chạm hai ô kề nhau để đổi chỗ; đổi chỗ ô đặc biệt để kích hoạt nó, xoáy lớn quét mọi ô cùng loại với ô nó đổi. Lời thoại đối thủ là hư cấu phục vụ trò chơi. Chưa đạt mục tiêu hay kết thúc sớm cũng không chặn tiến trình — chương vẫn đi tiếp.</p>'
+        + '<p class="battle-note">' + bt[2] + ' Vuốt hoặc chạm hai ô kề nhau để đổi chỗ; đổi chỗ ô đặc biệt để kích hoạt nó, xoáy lớn quét mọi ô cùng loại với ô nó đổi. Mỗi lượt của bạn nạp ' + D.energyGain + ' năng lượng cho đối thủ, xếp hụt nạp thêm ' + D.missBonus + ' và nhường lượt ngay; đầy 100, đối thủ tung “' + foeSkill.name + '”. Lời thoại và tên tuyệt chiêu đối thủ là hư cấu phục vụ trò chơi. Chưa đạt mục tiêu hay kết thúc sớm cũng không chặn tiến trình — chương vẫn đi tiếp.</p>'
         + '<div class="battle-fx" id="battle-fx"></div>'
         + '</div>');
       $("#modal").classList.add("battle-modal");
@@ -102,6 +113,7 @@
       function showBanner(main, sub){
         const el = $("#combo-banner"); if(!el) return;
         el.innerHTML = '<b>' + main + '</b>' + (sub ? '<span>' + sub + '</span>' : '');
+        el.classList.toggle("long", String(main).length > 17);
         el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
         if(REDUCED_MOTION) setTimeout(()=>el.classList.remove("show"), 700);
       }
@@ -235,6 +247,13 @@
         $("#hp-foe-n").textContent = Math.max(0, Math.round(B.foe)) + " / " + B.foeMax;
         $("#en-bar").style.width = S.energy + "%";
         $("#en-n").textContent = S.energy + " / 100";
+        $("#foe-en-bar").style.width = B.foeEnergy + "%";
+        $("#foe-en-n").textContent = B.foeEnergy + "/100";
+        $("#bhp-foe").classList.toggle("foe-ready", B.foeEnergy >= 100);
+        $("#battle-foe").classList.toggle("foe-ready", B.foeEnergy >= 100);
+        const turnEl = $("#turn-state");
+        turnEl.textContent = B.turn === "foe" ? "LƯỢT ĐỐI THỦ" : "LƯỢT CỦA BẠN";
+        turnEl.classList.toggle("foe", B.turn === "foe");
         const ult = $("#btn-ult");
         ult.innerHTML = '<b>' + (ultUnlocked ? sk.active.name : "Dồn sức tấn công") + '</b><span>'
           + (S.energy >= ULT_COST ? "TUYỆT CHIÊU SẴN SÀNG!" : (ultUnlocked ? "Kỹ năng đặc biệt" : sk.active.name + " mở ở chương " + (sk.active.unlock + 1)) + ' • cần ' + ULT_COST + ' năng lượng')
@@ -248,11 +267,14 @@
         const specName = { row:"ô dòng quét cả hàng", col:"ô dòng quét cả cột", bomb:"ô bom nổ 3 nhân 3", big:"xoáy lớn" };
         el.innerHTML = B.board.map((row,r)=>row.map((cell,cc)=>{
           const t = BM_typeOf(cell) || "van", sp = BM_specOf(cell);
-          return '<button class="tile t-' + t + (sp ? " special" : "")
+          const hidden = B.obscured.has(BM_key(r,cc));
+          return '<button class="tile t-' + t + (sp && !hidden ? " special" : "") + (hidden ? " obscured" : "")
             + (spawnKeys && spawnKeys.has(BM_key(r,cc)) ? " spawning" : "")
             + (B.selected && B.selected[0] === r && B.selected[1] === cc ? " selected" : "")
             + '" type="button" data-r="' + r + '" data-c="' + cc + '" aria-label="'
-            + TILE_NAMES[t] + (sp ? ", " + specName[sp] : "") + ', hàng ' + (r+1) + ' cột ' + (cc+1) + '">' + tileSVG(cell) + '</button>';
+            + (hidden ? "Ô bị đối thủ che" : TILE_NAMES[t] + (sp ? ", " + specName[sp] : ""))
+            + ', hàng ' + (r+1) + ' cột ' + (cc+1) + '">' + tileSVG(cell)
+            + (hidden ? '<span class="tile-cover" aria-hidden="true">?</span>' : '') + '</button>';
         }).join("")).join("");
         el.querySelectorAll(".tile").forEach(tile=>{
           const r = parseInt(tile.dataset.r,10), cc = parseInt(tile.dataset.c,10);
@@ -282,8 +304,11 @@
       function renderItems(){
         const el = $("#battle-items"); if(!el) return;
         const inv = (typeof SHOP !== "undefined") ? SHOP.items : {};
-        let html = '<button class="btn small gold" type="button" id="it-heal"' + (!inv.heal && S.merit < 25 ? " disabled" : "") + '>' + (mode === "study" ? "+3 lượt học" : (mode === "talk" ? "Hồi uy tín +220" : "Hồi máu +220")) + (inv.heal ? " (lương khô ×" + inv.heal + ")" : " (25 xu)") + '</button>'
-          + '<button class="btn small gold" type="button" id="it-extra"' + (!inv.extra && S.merit < 30 ? " disabled" : "") + '>Thêm lượt' + (inv.extra ? " (trống lệnh ×" + inv.extra + ")" : " (30 xu)") + '</button>'
+        /* Mỗi trận chỉ hồi sức / thêm lượt tối đa 2 lần mỗi loại, kể cả mua
+           ngay trong trận bằng xu — không mua vô hạn để qua trùm cuối. */
+        const healLeft = 2 - B.itemUses.heal, extraLeft = 2 - B.itemUses.extra;
+        let html = '<button class="btn small gold" type="button" id="it-heal"' + (healLeft <= 0 || (!inv.heal && S.merit < 25) ? " disabled" : "") + '>' + (mode === "study" ? "+3 lượt học" : (mode === "talk" ? "Hồi uy tín +220" : "Hồi máu +220")) + (inv.heal ? " (lương khô ×" + inv.heal + ")" : " (25 xu)") + " — còn " + healLeft + "/2" + '</button>'
+          + '<button class="btn small gold" type="button" id="it-extra"' + (extraLeft <= 0 || (!inv.extra && S.merit < 30) ? " disabled" : "") + '>Thêm lượt' + (inv.extra ? " (trống lệnh ×" + inv.extra + ")" : " (30 xu)") + " — còn " + extraLeft + "/2" + '</button>'
           + '<button class="btn small" type="button" id="it-hint"' + (S.merit < 10 ? " disabled" : "") + '>Gợi ý nước đi (10 xu)</button>';
         Object.keys(CARDS).forEach(k=>{
           const n = (S.cards && S.cards[k]) || 0;
@@ -298,6 +323,8 @@
         const on = (id, fn)=>{ const b = $(id); if(b) b.addEventListener("click", ()=>{ if(!B.busy && !B.over) fn(); }); };
         on("#it-sound", ()=>{ if(typeof setMusic === "function") setMusic(!loadBSettings().music); renderItems(); });
         on("#it-heal", ()=>{
+          if(B.itemUses.heal >= 2) return;
+          B.itemUses.heal++;
           if(SHOP.items.heal > 0){ SHOP.items.heal--; saveShop(); } else S.merit -= 25;
           if(mode === "study"){ B.hp += 3; B.maxHp = Math.max(B.maxHp, B.hp); log("<b>Lương khô hồi sức:</b> +3 lượt học."); floatNum("#battle-hero", "+3 lượt", "heal"); }
           else { B.hp = Math.min(B.maxHp, B.hp + 220); log("<b>Hậu cần:</b> hồi 220 " + (mode === "talk" ? "uy tín" : "máu") + "."); floatNum("#battle-hero", "+220", "heal"); }
@@ -305,6 +332,8 @@
           refresh();
         });
         on("#it-extra", ()=>{
+          if(B.itemUses.extra >= 2) return;
+          B.itemUses.extra++;
           if(SHOP.items.extra > 0){ SHOP.items.extra--; saveShop(); } else S.merit -= 30;
           if(mode === "study"){ B.hp += 3; B.maxHp = Math.max(B.maxHp, B.hp); log("<b>Trống lệnh:</b> +3 lượt học."); }
           else { B.extraTurns++; log("<b>Thêm lượt:</b> đối thủ sẽ bỏ qua lượt kế tiếp."); showBanner("THÊM LƯỢT!", "Trống lệnh vang lên"); }
@@ -314,6 +343,7 @@
         on("#it-hint", ()=>{
           S.merit -= 10;
           const mv = possibleMove(B.board);
+          if(mv) mv.forEach(p=>B.obscured.delete(BM_key(p[0], p[1])));
           renderBoard();
           if(mv) mv.forEach(p=>{ const t = tileEl(p[0], p[1]); if(t) t.classList.add("hintmove"); });
           log("<b>Mưu sĩ chỉ nước:</b> hai ô viền xanh là một nước đi được.");
@@ -353,6 +383,167 @@
           d.addEventListener("click", finish);
           setTimeout(finish, REDUCED_MOTION ? 650 : 1350);
         });
+      }
+      /* ---------- Lượt đối thủ: đòn thường, năng lượng và tuyệt chiêu riêng ---------- */
+      function setBattleTurn(turn){
+        B.turn = turn;
+        const frame = $("#board-frame");
+        if(frame) frame.classList.toggle("foe-turn", turn === "foe");
+        renderBars();
+      }
+      function chargeFoeEnergy(missed){
+        const gain = D.energyGain + (missed ? D.missBonus : 0);
+        B.foeEnergy = Math.min(100, B.foeEnergy + gain);
+        renderBars();
+        return gain;
+      }
+      function tickObscured(){
+        if(B.obscuredTurns <= 0) return;
+        B.obscuredTurns--;
+        if(B.obscuredTurns <= 0){ B.obscured.clear(); renderBoard(); }
+      }
+      function obscureTiles(count, turns){
+        if(B.obscuredTurns > 0 && B.obscured.size >= count){
+          B.obscuredTurns = Math.max(B.obscuredTurns, turns);
+          return B.obscured.size;
+        }
+        const plain = [], special = [];
+        B.board.forEach((row,r)=>row.forEach((cell,cc)=>{
+          (BM_specOf(cell) ? special : plain).push(BM_key(r,cc));
+        }));
+        const shuffle = (a)=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+        B.obscured = new Set(shuffle(plain).concat(shuffle(special)).slice(0, count));
+        B.obscuredTurns = turns;
+        B.selected = null;
+        renderBoard();
+        return B.obscured.size;
+      }
+      function foeAttackFx(big){
+        if(REDUCED_MOTION) return;
+        const layer = $("#battle-fx"), wrap = $("#battle-wrap"); if(!layer) return;
+        const from = centerIn($("#battle-foe .foe-fighter"), wrap);
+        const to = centerIn($(mode === "study" ? "#board-frame" : "#battle-hero"), wrap);
+        if(!from || !to) return;
+        if(big) beamBetween(layer, from, to, foeSkill.color);
+        const count = big ? 14 : 6;
+        for(let i = 0; i < count; i++){
+          const sx = from.x + (Math.random() - .5) * 54, sy = from.y + (Math.random() - .5) * 76;
+          const tx = to.x + (Math.random() - .5) * (mode === "study" ? 190 : 54);
+          const ty = to.y + (Math.random() - .5) * (mode === "study" ? 170 : 72);
+          const orb = spawnFx(layer, "fx-orb", sx, sy, { background:(i % 3 ? foeSkill.color : "#fff0c2"), color:foeSkill.color });
+          orb.animate([
+            { transform:"translate(0,0) scale(1.35)", opacity:1 },
+            { transform:"translate(" + ((tx-sx)*.55) + "px," + ((ty-sy)*.55 - 34) + "px) scale(1)", opacity:1, offset:.58 },
+            { transform:"translate(" + (tx-sx) + "px," + (ty-sy) + "px) scale(.45)", opacity:.95 }
+          ], { duration:big ? 560 : 420, delay:i * (big ? 28 : 38), easing:"cubic-bezier(.3,.7,.4,1)", fill:"backwards" });
+          setTimeout(()=>orb.remove(), 1050);
+        }
+        if(big){
+          const ring = spawnFx(layer, "fx-ring", to.x, to.y, { width:"54px", height:"54px", borderColor:foeSkill.color });
+          ring.animate([
+            { transform:"translate(-50%,-50%) scale(.5)", opacity:1 },
+            { transform:"translate(-50%,-50%) scale(3.2)", opacity:0 }
+          ], { duration:620, delay:240, easing:"steps(10)", fill:"backwards" });
+          setTimeout(()=>ring.remove(), 920);
+        }
+      }
+      function playFoeCutin(){
+        return new Promise(resolve=>{
+          const d = document.createElement("div");
+          d.className = "ult-cutin foe-cutin"; d.setAttribute("role", "presentation");
+          d.innerHTML = '<span class="uc-rays"></span><span class="uc-band"></span>'
+            + '<span class="uc-foe-context">' + foeSVG(foe.art) + '</span>'
+            + '<span class="uc-foe">' + foeFighterSVG(foe.art) + '</span>'
+            + '<span class="uc-kick">TUYỆT CHIÊU ĐỐI THỦ</span><span class="uc-name">' + foeSkill.name + '</span>'
+            + '<span class="uc-foe-name">' + bt[1] + ' • ' + foeSkillEffect + '</span>';
+          document.body.appendChild(d);
+          battleSfx("ult");
+          let done = false;
+          const finish = ()=>{ if(done) return; done = true; d.remove(); resolve(); };
+          d.addEventListener("click", finish);
+          setTimeout(finish, REDUCED_MOTION ? 700 : 1450);
+        });
+      }
+      async function foeNormalAttack(){
+        pulse($("#battle-foe"), "lunge");
+        foeAttackFx(false);
+        await wait(270);
+        battleSfx("hurt");
+        if(mode === "study"){
+          const setback = D.atk + Math.floor(Math.random() * 9), before = B.foe;
+          B.foe = Math.min(B.foeMax, B.foe + setback);
+          const actual = Math.round(B.foe - before);
+          const hidden = obscureTiles(D.normalTiles, 1);
+          pulse($("#battle-hero"), "hurt"); pulse($("#bhp-foe"), "bar-shake");
+          if(actual) floatNum("#battle-foe", "+" + actual, "hurt");
+          floatNum("#board-frame", "CHE " + hidden + " Ô", "hurt", -30);
+          renderBars();
+          return bt[1] + " gây sức ép: " + (actual ? "thử thách tăng lại <b>" + actual + "</b>, " : "")
+            + "bàn có <b>" + hidden + " ô bị che</b> ở lượt tới.";
+        }
+        let d = D.atk + Math.floor(Math.random() * 19);
+        if(S.stats.tri >= ABILITY_ON) d = Math.round(d * .9);
+        B.hp -= d;
+        pulse($("#battle-hero"), "hurt"); pulse($("#bhp-me"), "bar-shake");
+        if(d >= 82) pulse($("#battle-wrap"), "shake");
+        floatNum("#battle-hero", "-" + d, "hurt");
+        renderBars();
+        return bt[1] + (mode === "talk" ? " phản biện, uy tín giảm <b>" : " ra đòn thường <b>") + d + "</b>"
+          + (mode === "talk" ? "" : " sát thương") + (S.stats.tri >= ABILITY_ON ? " (Trí Tuệ đã giảm 10%)" : "") + ".";
+      }
+      async function foeUltimate(){
+        B.foeEnergy = 0; B.foeUlts++; renderBars();
+        await playFoeCutin();
+        pulse($("#battle-foe"), "ulting");
+        foeAttackFx(true);
+        battleSfx("blast");
+        await wait(380);
+        pulse($("#battle-wrap"), "shake");
+        if(mode === "study"){
+          B.hp -= 1;
+          obscureTiles(D.ultTiles, D.ultTurns);
+          pulse($("#battle-hero"), "hurt"); pulse($("#bhp-me"), "bar-shake");
+          floatNum("#battle-hero", "-1 lượt", "hurt");
+          floatNum("#board-frame", "CHE " + D.ultTiles + " Ô", "hurt", -30);
+          renderBars();
+          return "<b>Tuyệt chiêu “" + foeSkill.name + "”:</b> trừ <b>1 lượt</b>, che <b>" + D.ultTiles
+            + " ô</b> trong " + D.ultTurns + " lượt. Gợi ý nước đi sẽ mở đúng hai ô được chỉ.";
+        }
+        let d = D.ultDamage;
+        if(S.stats.tri >= ABILITY_ON) d = Math.round(d * .9);
+        B.hp -= d;
+        let extra = "";
+        if(mode === "talk"){
+          const before = B.foe;
+          B.foe = Math.min(B.foeMax, B.foe + D.doubt);
+          const doubt = Math.round(B.foe - before);
+          if(doubt){ extra = ", hoài nghi tăng lại <b>" + doubt + "</b>"; floatNum("#battle-foe", "+" + doubt + " hoài nghi", "hurt"); }
+        }
+        pulse($("#battle-hero"), "hurt"); pulse($("#bhp-me"), "bar-shake");
+        if(mode === "talk") pulse($("#bhp-foe"), "bar-shake");
+        floatNum("#battle-hero", "-" + d, "hurt");
+        renderBars();
+        return "<b>Tuyệt chiêu “" + foeSkill.name + "”:</b> "
+          + (mode === "talk" ? "uy tín giảm <b>" + d + "</b>" : "gây <b>" + d + "</b> sát thương")
+          + extra + (S.stats.tri >= ABILITY_ON ? " (Trí Tuệ đã giảm 10%)" : "") + ".";
+      }
+      async function opponentTurn(baseMsg){
+        const ready = B.foeEnergy >= 100;
+        if(B.extraTurns > 0){
+          B.extraTurns--; setBattleTurn("player");
+          return " Trống lệnh đã chặn lượt đối thủ" + (ready ? " — nhưng tuyệt chiêu địch vẫn đang đầy!" : ".");
+        }
+        if(B.stun > 0){
+          B.stun--; setBattleTurn("player");
+          return " Đối thủ đang bị cầm chân, không ra đòn được" + (ready ? " — tuyệt chiêu của họ vẫn đang đầy!" : ".");
+        }
+        setBattleTurn("foe");
+        log(baseMsg + " <b>Lượt đối thủ:</b> " + bt[1] + (ready ? " tung tuyệt chiêu “" + foeSkill.name + "”!" : " đang ra đòn…"));
+        await wait(360);
+        const msg = ready ? await foeUltimate() : await foeNormalAttack();
+        await wait(340);
+        setBattleTurn("player");
+        return " " + msg;
       }
       function applySkillEffect(id, scale){
         const s = scale || 1; let msg = "";
@@ -555,11 +746,25 @@
           B.board[r2][c2] = B.board[r][cc]; B.board[r][cc] = tmp;
           await animateSwapEls(r, cc, r2, c2, true);
           renderBoard(); battleSfx("bad");
-          log("Nước đi chưa xếp được 3 ô giống nhau — hai ô trả về chỗ cũ, không mất lượt.");
-          B.busy = false; renderBars(); return;
+          B.moves++; B.misses++;
+          if(mode === "study") B.hp--;
+          tickObscured();
+          const gained = chargeFoeEnergy(true);
+          setBattleTurn("foe");
+          showBanner("XẾP HỤT — MẤT LƯỢT!", "Năng lượng địch +" + gained + " • " + B.foeEnergy + "/100");
+          let missMsg = "<b>Xếp hụt — mất lượt!</b> Hai ô trả về chỗ cũ, năng lượng đối thủ +<b>" + gained
+            + "</b> (" + B.foeEnergy + "/100).";
+          log(missMsg + " Bàn xếp đã khóa, đến lượt đối thủ.");
+          await wait(680);
+          missMsg += await opponentTurn(missMsg);
+          if(mode === "study") missMsg += " Còn <b>" + Math.max(0, B.hp) + " lượt</b> học.";
+          if(B.hp <= 0){ B.busy = false; return endBattle(false); }
+          log(missMsg);
+          B.busy = false; refresh(); return;
         }
         renderBoard();
         B.moves++;
+        const foeGained = chargeFoeEnergy(false);
         const res = await resolveCascades([[r2,c2],[r,cc]], initialSet, spentKeys);
         const total = res.total;
         let msg = "<b>Lượt " + B.moves + (res.cascade > 1 ? " — COMBO ×" + res.cascade : "") + ":</b> "
@@ -567,33 +772,24 @@
              total.heal ? "hồi " + total.heal + (mode === "talk" ? " uy tín" : " máu") : "",
              total.merit ? "+" + total.merit + " xu" : "", total.energy ? "năng lượng +" + total.energy : ""].filter(Boolean).join(", ") + ".";
         if(res.madeSpecials.length) msg += " Tạo <b>" + res.madeSpecials.map(k=>k === "big" ? "xoáy lớn" : (k === "bomb" ? "ô bom" : "ô dòng")).join(", ") + "</b> — đổi chỗ để kích hoạt!";
+        msg += " Năng lượng địch +<b>" + foeGained + "</b> (" + B.foeEnergy + "/100).";
         maybeFoeHitLine(total.dmg);
         if(B.foe <= 0){ B.busy = false; return endBattle(true); }
-        if(mode === "study"){
-          if(res.extra){ msg += " <b>Xếp đẹp:</b> không mất lượt!"; showBanner("THÊM LƯỢT!", "Xếp từ 4 ô hoặc hình L/T"); battleSfx("special"); }
-          else B.hp--;
-          msg += " Còn <b>" + Math.max(0, B.hp) + " lượt</b> để đạt mốc tri thức.";
+        tickObscured();
+        if(res.extra){
+          msg += mode === "study"
+            ? " <b>Xếp đẹp:</b> không mất lượt, đối thủ không ra đòn!"
+            : " <b>Xếp từ 4 ô:</b> đối thủ mất lượt, bạn đi tiếp!";
+          if(B.foeEnergy >= 100) msg += " <b>Tuyệt chiêu địch đã đầy</b> — đừng để mất lượt kế tiếp!";
+          showBanner("THÊM LƯỢT!", "Xếp từ 4 ô hoặc hình L/T");
+          battleSfx("special");
+        } else {
+          if(mode === "study") B.hp--;
           renderBars();
+          msg += await opponentTurn(msg);
         }
-        else if(res.extra){ msg += " <b>Xếp từ 4 ô:</b> đối thủ mất lượt, bạn đi tiếp!"; showBanner("THÊM LƯỢT!", "Đối thủ mất lượt"); battleSfx("special"); }
-        else if(B.extraTurns > 0){ B.extraTurns--; msg += " Lượt thêm đã chặn đòn của địch."; }
-        else if(B.stun > 0){ B.stun--; msg += " Địch đang bị cầm chân, không đánh được."; }
-        else {
-          log(msg + " <b>" + bt[1] + "</b> đang phản công…");
-          await wait(300);
-          pulse($("#battle-foe"), "lunge");
-          await wait(230);
-          let d = (foe.atk || (62 + S.chapterIdx * 14)) + Math.floor(Math.random() * 25);
-          if(S.stats.tri >= ABILITY_ON) d = Math.round(d * .9);
-          B.hp -= d;
-          battleSfx("hurt");
-          pulse($("#battle-hero"), "hurt"); pulse($("#bhp-me"), "bar-shake");
-          if(d >= 82) pulse($("#battle-wrap"), "shake");
-          floatNum("#battle-hero", "-" + d, "hurt");
-          renderBars();
-          msg += " " + bt[1] + (mode === "talk" ? " phản biện, uy tín giảm <b>" : " phản công <b>") + d + "</b>" + (mode === "talk" ? "" : " sát thương") + (S.stats.tri >= ABILITY_ON ? " (Trí Tuệ đã giảm 10%)" : "") + ".";
-          await wait(300);
-        }
+        if(mode === "study") msg += " Còn <b>" + Math.max(0, B.hp) + " lượt</b> để đạt mốc tri thức.";
+        renderBars();
         if(B.hp <= 0){ B.busy = false; return endBattle(false); }
         if(!possibleMove(B.board)){ B.board = newBoard(); renderBoard(); msg += " Bàn hết nước đi nên đã được xáo lại."; showBanner("XÁO BÀN!", "Hết nước đi"); }
         log(msg);
@@ -616,23 +812,22 @@
         let rewardHtml = "";
         if(won){
           const pts = 150 + S.chapterIdx * 25;
-          S.score += pts; S.merit += 30; if(typeof questProgress === "function") questProgress("event", 1); if(typeof funnelLog === "function") funnelLog("thang_su_kien", { char:S.charId, chapter:S.chapterIdx + 1, mode:mode }); addStat(mode === "study" ? "tri" : (mode === "talk" ? "nhan" : "dung"), 2);
+          S.score += pts; S.merit += 30; if(typeof questProgress === "function") questProgress("event", 1, S.charId + ":" + S.chapterIdx); if(typeof funnelLog === "function") funnelLog("thang_su_kien", { char:S.charId, chapter:S.chapterIdx + 1, mode:mode }); addStat(mode === "study" ? "tri" : (mode === "talk" ? "nhan" : "dung"), 2);
           if(!S.battleWins.includes(S.chapterIdx)) S.battleWins.push(S.chapterIdx);
           recordGallery(S.charId, (g)=>{ if(!Array.isArray(g.battles)) g.battles = []; if(!g.battles.includes(S.chapterIdx)) g.battles.push(S.chapterIdx); });
-          if(typeof addXP === "function") addXP(30);
-          rewardHtml = '<div class="reward-list" style="justify-content:center"><span class="reward-chip">+' + pts + ' điểm</span><span class="reward-chip">+30 xu công trạng</span><span class="reward-chip">' + STAT_NAMES[mode === "study" ? "tri" : (mode === "talk" ? "nhan" : "dung")] + ' +2</span><span class="reward-chip">+30 XP</span></div>'
+          const xpGot = (typeof addXP === "function") ? addXP(30, S.charId + ":" + S.chapterIdx + ":sukien") : 0;
+          rewardHtml = '<div class="reward-list" style="justify-content:center"><span class="reward-chip">+' + pts + ' điểm</span><span class="reward-chip">+30 xu công trạng</span><span class="reward-chip">' + STAT_NAMES[mode === "study" ? "tri" : (mode === "talk" ? "nhan" : "dung")] + ' +2</span>' + (xpGot ? '<span class="reward-chip">+30 XP</span>' : '') + '</div>'
             + '<p>Sự kiện đã thắng được ghi vào Bảo tàng. Đi tới Cổng Thoát để nhận kỷ vật “' + ch.artifact + '” của chương.</p>';
         } else {
-          S.score += 30; S.merit += 10;
-          if(typeof addXP === "function") addXP(10);
-          rewardHtml = '<div class="reward-list" style="justify-content:center"><span class="reward-chip">+30 điểm kinh nghiệm</span><span class="reward-chip">+10 xu công trạng</span></div>'
-            + '<p>Chưa đạt mục tiêu của sự kiện cũng không chặn tiến trình: kỷ vật của chương vẫn chờ ở Cổng Thoát, và chỉ số xây từ các cổng trước sẽ làm sự kiện sau dễ hơn.</p>';
+          /* Thua hoặc kết thúc sớm: không thưởng kết trận (xu nhặt từ các ô đã
+             xếp trong trận vẫn là của bạn), nhưng tiến trình không bị chặn. */
+          rewardHtml = '<p>Chưa đạt mục tiêu nên sự kiện này không có thưởng kết trận, nhưng cũng không chặn tiến trình: kỷ vật của chương vẫn chờ ở Cổng Thoát, và chỉ số xây từ các cổng trước sẽ làm sự kiện sau dễ hơn. Chơi lại chương này sau để thắng và nhận thưởng.</p>';
         }
         $("#modal").innerHTML = '<div class="battle-wrap"><div class="battle-result">'
           + '<span class="kicker">' + modeLabel + ' — ' + bt[0] + '</span>'
           + '<h3>' + (won ? foe.win : (retreated ? "Kết thúc sự kiện" : (mode === "study" ? "Hết lượt học" : (mode === "talk" ? "Chưa vượt qua thử thách" : "Quân ta phải lui binh")))) + '</h3>'
           + (won ? '<p class="foe-result-line">' + foe.lose + '</p>' : '')
-          + '<p>' + bt[2] + '</p><p>Số lượt đã đi: <b>' + B.moves + '</b> • ' + (mode === "study" ? "Lượt còn lại" : (mode === "talk" ? "Uy tín còn lại" : "Máu còn lại")) + ': <b>' + Math.max(0, Math.round(B.hp)) + '</b> • Năng lượng mang sang chương sau: <b>' + S.energy + '/100</b></p>'
+          + '<p>' + bt[2] + '</p><p>Số lượt đã đi: <b>' + B.moves + '</b> • Xếp hụt: <b>' + B.misses + '</b> • Tuyệt chiêu đối thủ: <b>' + B.foeUlts + '</b> • ' + (mode === "study" ? "Lượt còn lại" : (mode === "talk" ? "Uy tín còn lại" : "Máu còn lại")) + ': <b>' + Math.max(0, Math.round(B.hp)) + '</b> • Năng lượng mang sang chương sau: <b>' + S.energy + '/100</b></p>'
           + rewardHtml
           + '<div class="foot" style="justify-content:center"><button class="btn primary" id="battle-next">Tiếp tục hành trình →</button></div>'
           + '</div></div>';
@@ -640,10 +835,10 @@
         renderHUD(); save();
       }
       log(mode === "study"
-        ? "<b>" + bt[1] + ":</b> xếp sách để tích đủ <b>" + B.foeMax + " điểm thử thách</b> trong " + B.maxHp + " lượt. Xếp 4 tạo ô dòng, L/T tạo ô bom, 5 tạo xoáy lớn — và không mất lượt!"
+        ? "<b>" + bt[1] + ":</b> xếp sách để tích đủ <b>" + B.foeMax + " điểm thử thách</b> trong " + B.maxHp + " lượt. Xếp hụt là mất lượt và đối thủ gây sức ép; xếp từ 4 ô thì giữ lượt, đối thủ không ra đòn."
         : (mode === "talk"
-          ? "<b>" + bt[1] + "</b> đang chặn trước mặt. Xếp sách lấy lý lẽ, lúa lấy lòng dân để vượt qua; xếp từ 4 ô là phía bên kia mất lượt."
-          : "<b>" + bt[1] + "</b> đang ở trước mặt. Kiếm theo Dũng Khí, máu theo Nhân Tâm, xoáy nạp tuyệt chiêu. Xếp từ 4 ô địch mất lượt — ra đòn nào!"));
+          ? "<b>" + bt[1] + "</b> đang chặn trước mặt. Xếp sách lấy lý lẽ, lúa lấy lòng dân; xếp hụt sẽ nhường lượt phản biện, xếp từ 4 ô là phía bên kia mất lượt."
+          : "<b>" + bt[1] + "</b> đang ở trước mặt. Kiếm theo Dũng Khí, máu theo Nhân Tâm, xoáy nạp tuyệt chiêu. Xếp hụt là mất lượt và địch đánh lại; xếp từ 4 ô địch mất lượt — ra đòn nào!"));
       renderBoard(); renderBars(); renderItems();
     }
 
