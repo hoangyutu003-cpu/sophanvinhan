@@ -5,9 +5,9 @@
        ============================================================ */
     const SAVE_KEY = "sophanvinhan_save_v1";
     const WORLD_W = 2400;
-    const GATE_X = [560, 1180, 1800];
+    const GATE_X = [420, 880, 1340, 1800];
     const EXIT_X = 2235;
-    const GATE_NAMES = ["Cổng Quyết Định","Cổng Tri Thức","Cổng Đổi Vận"];
+    const GATE_NAMES = ["Cổng Quyết Định","Cổng Tri Thức","Cổng Đổi Vận","Cổng Sự Kiện"];
     const $ = (s)=>document.querySelector(s);
     const CHAR_LABEL = { hcm:"Hồ Chí Minh", thd:"Trần Hưng Đạo", hbt:"Trưng Trắc", qt:"Nguyễn Huệ", ltk:"Lý Thường Kiệt" };
     /* Khung giờ trong ngày theo chương — như một ngày đời người: chương 1 bình minh → chương 5 đêm khuya.
@@ -148,7 +148,9 @@
       if(!Array.isArray(r.decisions)) r.decisions = [];
       if(!r.stats) r.stats = { tri:50, dung:50, nhan:50, van:50 };
       if(!Array.isArray(r.artifacts)) r.artifacts = [];
-      if(!Array.isArray(r.gatesDone)) r.gatesDone = [false,false,false];
+      if(!Array.isArray(r.gatesDone)) r.gatesDone = [false,false,false,false];
+      while(r.gatesDone.length < 4) r.gatesDone.push(false);
+      if(typeof ensureRunExtras === "function") ensureRunExtras(r);
       if(!r.incidents || typeof r.incidents !== "object") r.incidents = {};
       return r;
     }
@@ -180,8 +182,10 @@
     function curChapter(){ return curChar().chapters[S.chapterIdx]; }
 
     function newRun(charId, mode, chapterIdx){
-      return { charId, mode, chapterIdx, gatesDone:[false,false,false],
-               score:0, stats:{tri:50,dung:50,nhan:50,van:50}, artifacts:[], decisions:[], incidents:{} };
+      return { charId, mode, chapterIdx, gatesDone:[false,false,false,false],
+               score:0, stats:{tri:50,dung:50,nhan:50,van:50}, artifacts:[], decisions:[], incidents:{},
+               merit:20, energy:20, streak:0, cards:{}, battleWins:[],
+               legacyId:(typeof validLegacyFor === "function" ? validLegacyFor(charId) : null) };
     }
     function save(){
       try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -642,7 +646,7 @@
       $("#btn-goto-sulieu").addEventListener("click", ()=>{ renderSulieu(); showScreen("sulieu"); });
       $("#chap-list").querySelectorAll("[data-chap]").forEach(b=>b.addEventListener("click", ()=>{
         const idx = parseInt(b.dataset.chap, 10);
-        if(S && S.charId === charId){ S.mode = "free"; S.chapterIdx = idx; S.gatesDone = [false,false,false]; }
+        if(S && S.charId === charId){ S.mode = "free"; S.chapterIdx = idx; S.gatesDone = [false,false,false,false]; S.chapterMistakes = 0; S.skillUsedChapter = -1; S.legacyUsedChapter = -1; S.helperChapter = -1; }
         else { S = newRun(charId, "free", idx); }
         save(); enterStage(true);
       }));

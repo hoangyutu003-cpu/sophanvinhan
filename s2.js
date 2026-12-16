@@ -310,7 +310,7 @@
         + '<p>' + (st ? 'Danh hiệu lối chơi của bạn: <b>' + st + '</b> (mở cùng một kiểu kết thúc ở từ 2 nhân vật trở lên).' : 'Danh hiệu lối chơi sẽ xuất hiện khi bạn mở cùng một kiểu kết thúc ở từ 2 nhân vật trở lên.') + '</p>'
         + '<p>XP nhận được khi trả lời đúng ở các cổng, qua chương hoàn hảo không sai lần nào (+70 XP), khép lại một đời (+100 XP) và ôn đúng câu đã sai (+10 XP).' + (wrong ? ' Bạn đang có <b>' + wrong + ' câu đã sai</b> chờ ôn lại trong trang Sử Liệu.' : '') + '</p>'
         + '<div class="meta-row"><span class="mlab">Chế độ chơi:</span>'
-        + '<button class="btn small' + (mode === "kechuyen" ? " mode-on" : "") + '" type="button" data-bmode="kechuyen">Kể chuyện — gợi ý luôn mở</button>'
+        + '<button class="btn small' + (mode === "kechuyen" ? " mode-on" : "") + '" type="button" data-bmode="kechuyen">Kể chuyện — có gợi ý</button>'
         + '<button class="btn small' + (mode === "sugia" ? " mode-on" : "") + '" type="button" data-bmode="sugia">Sử gia — không gợi ý, điểm ×1,5</button></div>'
         + '<div class="meta-row"><span class="mlab">Nhạc chiptune (tự sinh, không dùng nhạc có bản quyền):</span>'
         + '<button class="btn small' + (loadBSettings().music ? " mode-on" : "") + '" type="button" id="meta-music">Nhạc: ' + (loadBSettings().music ? "Đang bật" : "Đang tắt") + '</button>'
@@ -348,7 +348,7 @@
         if(!gold.length) return "";
         return '<div class="mrow"><span class="mlab">' + c.name + '</span><div class="artifacts">' + gold.map(i=>'<span class="artifact-chip golden-chip">★ ' + c.chapters[i].artifact + ' — chương hoàn hảo</span>').join("") + '</div></div>';
       }).join("");
-      html += goldenRows || '<p style="margin:8px 0 0;color:var(--ink-soft);font-size:14px;line-height:1.6">Chưa có kỷ vật hiếm nào. Qua trọn một chương mà không trả lời sai lần nào ở cả 3 cổng, kỷ vật của chương đó sẽ được đóng dấu vàng tại đây.</p>';
+      html += goldenRows || '<p style="margin:8px 0 0;color:var(--ink-soft);font-size:14px;line-height:1.6">Chưa có kỷ vật hiếm nào. Qua trọn một chương mà không trả lời sai lần nào ở các cổng hỏi đáp, kỷ vật của chương đó sẽ được đóng dấu vàng tại đây.</p>';
       const nearRows = CHARACTERS.map(c=>{
         const e = g[c.id]; if(!e || !e.lastRun) return "";
         const lr = e.lastRun;

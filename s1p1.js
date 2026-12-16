@@ -188,6 +188,7 @@
         "0": '<path d="M0 8 L0 0 M0 0 L-8 -6 M0 0 L8 -6"/><circle cx="-8" cy="-6" r="2.1" fill="#fff" stroke="none"/><circle cx="8" cy="-6" r="2.1" fill="#fff" stroke="none"/><circle cx="0" cy="8" r="2.1" fill="#fff" stroke="none"/>',
         "1": '<path d="M-9 -6 Q-4.5 -8.5 0 -5.5 Q4.5 -8.5 9 -6 L9 7 Q4.5 4.3 0 6.5 Q-4.5 4.3 -9 7 Z"/><path d="M0 -5.5 L0 6.5"/>',
         "2": '<path d="M-10 -4 L5 -4 M1.5 -7.5 L6 -4 L1.5 -0.5"/><path d="M10 5 L-5 5 M-1.5 1.5 L-6 5 L-1.5 8.5"/>',
+        "3": '<path d="M-9 9 L7 -7 M4 -9 L9 -9 L9 -4 M-9 4 L-4 9 M9 9 L-7 -7 M-4 -9 L-9 -9 L-9 -4 M9 4 L4 9"/>',
         "exit": '<path d="M-5 9 L-5 -8 L8 -5 L-5 -2"/>'
       };
       const lantern = (cx)=> pxB(cx - 1, 56, 2, 6, '#7c5a30')
@@ -224,7 +225,7 @@
     /* Vệt đường tiến độ: nền đá dưới mỗi cổng + ô vuông đường đi, phần đã qua tô vàng */
     function trailSVG(){
       const doneCount = S.gatesDone.filter(Boolean).length;
-      const targetX = doneCount < 3 ? GATE_X[doneCount] : EXIT_X;
+      const targetX = doneCount < 4 ? GATE_X[doneCount] : EXIT_X;
       let s = '<svg class="trail" viewBox="0 0 2400 470" preserveAspectRatio="none" aria-hidden="true">';
       GATE_X.concat([EXIT_X]).forEach(x=>{ s += pxB(x - 88, 409, 176, 15, 'rgba(40,26,12,.30)') + pxB(x - 80, 406, 160, 4, 'rgba(255,240,200,.14)'); });
       for(let x = 52; x < EXIT_X; x += 26){ s += pxB(x, 428, 10, 8, x < targetX ? '#d9ab3c' : 'rgba(35,25,12,.45)'); }
@@ -234,7 +235,7 @@
         const sz = st === "active" ? 19 : 15;
         s += '<rect x="' + (x - sz/2) + '" y="' + (430 - sz/2) + '" width="' + sz + '" height="' + sz + '" fill="' + fill + '" stroke="#fff7e0" stroke-width="2.5"/>';
       });
-      const exOpen = doneCount === 3;
+      const exOpen = doneCount === 4;
       const esz = exOpen ? 19 : 15;
       s += '<rect x="' + (EXIT_X - esz/2) + '" y="' + (430 - esz/2) + '" width="' + esz + '" height="' + esz + '" fill="' + (exOpen ? "#d9ab3c" : "#8f8a7d") + '" stroke="#fff7e0" stroke-width="2.5"/>';
       s += '</svg>';
@@ -251,7 +252,7 @@
        hỏi đáp, portrait đổi sang frame biểu cảm vui (frame 3). */
     function portraitLook(lk){
       if(!lk) return lk;
-      return { L: lk.L, s: 1, hs: lk.hs || 1, label: lk.label || null, k: lk.k };
+      return { art: lk.art || null, L: lk.L, s: 1, hs: lk.hs || 1, label: lk.label || null, k: lk.k };
     }
     function portraitInner(c, lk, row, frame){
       const cut = (lk && lk.art) || CHAR_CUT[c.id];
@@ -289,7 +290,7 @@
         const st = d ? "done" : (i === doneN ? "active" : "");
         return (i>0 ? '<span class="plink'+(S.gatesDone[i-1]?' done':'')+'"></span>' : '')
           + '<span class="pip '+st+'" title="'+GATE_NAMES[i]+'">'+(d ? "✓" : (i+1))+'</span>';
-      }).join("") + '<span class="plink'+(S.gatesDone[2]?' done':'')+'"></span><span class="pip '+(doneN===3?'active':'')+'" title="Cổng Thoát">»</span>';
+      }).join("") + '<span class="plink'+(S.gatesDone[3]?' done':'')+'"></span><span class="pip '+(doneN===4?'active':'')+'" title="Cổng Thoát">»</span>';
       $("#hud").innerHTML =
         '<span class="who">'+c.name+'</span>'
         + '<span class="chap">Chương '+(S.chapterIdx+1)+'/5 — '+ch.title+(S.mode==="free"?' • Chơi tự do':'')+'</span>'
@@ -339,7 +340,7 @@
       }
       const plEl = $("#stage-place"); if(plEl) plEl.textContent = "Chương " + (S.chapterIdx+1) + ": " + ch.title + " — " + ch.place + (ageLabel(c, S.chapterIdx) ? " • Nhân vật " + ageLabel(c, S.chapterIdx) : "");
       let html = sceneSVG(paris ? "ville" : ch.scene, S.chapterIdx, illustrated) + trailSVG();
-      for(let i=0;i<3;i++){
+      for(let i=0;i<4;i++){
         const st = S.gatesDone[i] ? "done" : (i === S.gatesDone.filter(Boolean).length ? "active" : "locked");
         const badge = st==="done" ? "✓" : (st==="active" ? "?" : LOCK_SVG);
         html += '<div class="gate '+st+'" id="gate-'+i+'" data-type="'+i+'" style="left:'+GATE_X[i]+'px">'+gateSVG(i)
@@ -356,14 +357,14 @@
       setSprite(0, 0);
       const doneCount = S.gatesDone.filter(Boolean).length;
       playerX = doneCount===0 ? 60 : Math.max(60, GATE_X[doneCount-1] + 130);
-      if(allDone) playerX = Math.max(60, GATE_X[2] + 130);
+      if(allDone) playerX = Math.max(60, GATE_X[3] + 130);
       updatePlayer(0);
       renderHUD();
       updateBanner();
     }
     function updateBanner(){
       const b = $("#stage-banner"); if(!b) return;
-      if(S.gatesDone.every(Boolean)){ b.textContent = "Ba cổng đã mở — hãy đi tới Cổng Thoát ở cuối đường!"; b.classList.add("show"); }
+      if(S.gatesDone.every(Boolean)){ b.textContent = "Bốn cổng đã mở — hãy đi tới Cổng Thoát ở cuối đường!"; b.classList.add("show"); }
       else b.classList.remove("show");
     }
     function refreshGateStates(){
@@ -373,7 +374,7 @@
         if(on && !mk){ const sp = document.createElement("span"); sp.className = "gmarker"; el.insertBefore(sp, el.querySelector(".badge")); }
         if(!on && mk) mk.remove();
       };
-      for(let i=0;i<3;i++){
+      for(let i=0;i<4;i++){
         const el = $("#gate-"+i); if(!el) continue;
         const st = S.gatesDone[i] ? "done" : (i === doneCount ? "active" : "locked");
         el.className = "gate " + st;
@@ -398,24 +399,26 @@
       // gợi ý mở cổng
       const next = S.gatesDone.filter(Boolean).length;
       let near = false;
-      if(next < 3 && Math.abs(playerX - GATE_X[next]) < 78) near = true;
+      if(next < 4 && Math.abs(playerX - GATE_X[next]) < 78) near = true;
       $("#prompt").classList.toggle("show", near && !modalOpen);
       // chỉ hướng khi cổng mục tiêu đang nằm ngoài khung hình
       const ptr = $("#gate-pointer");
       if(ptr){
-        const tX = next < 3 ? GATE_X[next] : EXIT_X;
-        const tName = next < 3 ? GATE_NAMES[next] : "Cổng Thoát";
+        const tX = next < 4 ? GATE_X[next] : EXIT_X;
+        const tName = next < 4 ? GATE_NAMES[next] : "Cổng Thoát";
         const sx = tX - camX;
         if(!modalOpen && !chapterEnding && sx < 24){
           ptr.textContent = "◀ " + tName; ptr.className = "gate-pointer show left";
         } else if(!modalOpen && !chapterEnding && sx > sw - 24){
           ptr.textContent = tName + " ▶"; ptr.className = "gate-pointer show right";
+        } else if(!modalOpen && !chapterEnding && Math.abs(playerX - tX) >= 78){
+          ptr.textContent = "Đi tới " + tName + " ▶"; ptr.className = "gate-pointer show " + (playerX < tX ? "right" : "left");
         } else {
           ptr.className = "gate-pointer";
         }
       }
       // tới cổng thoát
-      if(next === 3 && !chapterEnding && Math.abs(playerX - EXIT_X) < 66){ completeChapter(); }
+      if(next === 4 && !chapterEnding && Math.abs(playerX - EXIT_X) < 66){ completeChapter(); }
     }
     /* ---------- Hoạt họa sprite 3 hàng × 4 frame ---------- */
     function setSprite(row, frame){
@@ -513,7 +516,7 @@
         + '<div class="dlg-main"><span class="kicker">Tập '+(S.chapterIdx+1)+' / 5 — '+ch.era+'</span>'
         + '<h3>'+ch.title+'</h3>'
         + '<p><b>Địa danh:</b> '+ch.place+(lkI.label ? ' &nbsp;•&nbsp; <b>Độ tuổi nhân vật:</b> '+lkI.label : '')+' &nbsp;•&nbsp; <b>Kỷ vật chờ mở:</b> '+ch.artifact+'</p>'
-        + '<div class="ep-meta"><span class="ep-chip">Thời lượng: khoảng 5–10 phút</span><span class="ep-chip">3 cổng: Quyết Định • Tri Thức • Đổi Vận</span><span class="ep-chip">Khung giờ trong chương: '+TOD[S.chapterIdx].label+'</span><span class="ep-chip">Dừng bất cứ lúc nào — tiến độ tự lưu</span></div>'
+        + '<div class="ep-meta"><span class="ep-chip">Thời lượng: khoảng 5–10 phút</span><span class="ep-chip">4 cổng: Quyết Định • Tri Thức • Đổi Vận • Chiến Trận</span><span class="ep-chip">Khung giờ trong chương: '+TOD[S.chapterIdx].label+'</span><span class="ep-chip">Dừng bất cứ lúc nào — tiến độ tự lưu</span></div>'
         + '</div></div>'
         + recap
         + '<p>'+ch.summary+'</p>'
@@ -527,7 +530,7 @@
     function tryOpenGate(){
       if(acting || modalOpen || !S) return;
       const next = S.gatesDone.filter(Boolean).length;
-      if(next >= 3) return;
+      if(next >= 4) return;
       if(Math.abs(playerX - GATE_X[next]) >= 78) return;
       // Hàng 3 của sprite: nhân vật vung vũ khí / vật phẩm đặc trưng đủ 4 frame rồi mới mở cổng
       acting = true; sprRow = 2; setSprite(2, 0);
@@ -540,11 +543,12 @@
     }
     function openGateNow(){
       const next = S.gatesDone.filter(Boolean).length;
-      if(next >= 3) return;
+      if(next >= 4) return;
       if(Math.abs(playerX - GATE_X[next]) >= 78) return;
       if(next === 0) openDecisionGate();
       else if(next === 1) openQuizGate(1);
-      else openQuizGate(2);
+      else if(next === 2) openQuizGate(2);
+      else openBattleGate();
     }
     function floatScore(txt){
       const stage = $("#stage"); if(!stage) return;
@@ -562,13 +566,14 @@
       }).join("") + '</div>';
     }
     function gateDoneContinue(extraHtml){
+      setTimeout(()=>{ const m = $("#modal"); if(m) m.scrollTop = m.scrollHeight; }, 60);
       return '<div class="foot"><button class="btn primary" id="gate-next">Tiếp tục hành trình →</button></div>';
     }
     function finishGate(){
       closeModal();
       const idx = S.gatesDone.filter(Boolean).length;
       S.gatesDone[idx] = true;
-      trackEvent("mo_cong");
+      trackEvent("mo_cong"); if(typeof questProgress === "function") questProgress("gate", 1);
       refreshGateStates(); renderHUD(); save();
     }
     function openDecisionGate(){
@@ -696,11 +701,12 @@
 
     /* ---------- Hoàn thành chương & kết thúc ---------- */
     function completeChapter(){
+      if(typeof questProgress === "function") questProgress("chapter", 1);
       chapterEnding = true;
       const ch = curChapter(), c = curChar();
       const isNew = !S.artifacts.includes(S.chapterIdx);
       if(isNew) S.artifacts.push(S.chapterIdx);
-      S.gatesDone = [true,true,true];
+      S.gatesDone = [true,true,true,true];
       save(); renderHUD();
       const last = S.chapterIdx === 4;
       const ex = extraOf(c.id, S.chapterIdx);
@@ -715,7 +721,7 @@
         + '<span class="kicker">Hoàn thành tập '+(S.chapterIdx+1)+'</span>'
         + '<h3>'+(isNew ? 'Bạn nhận được kỷ vật: ' + ch.artifact : 'Chương hoàn thành!')+'</h3>'
         + '<p>'+(isNew ? 'Kỷ vật thứ ' + S.artifacts.length + ' trong bộ sưu tập của ' + c.name + ' đã được mở khóa.' : 'Kỷ vật của chương này đã có trong bộ sưu tập của bạn.') + '<br/>Điểm hiện tại: <b>' + S.score + '</b></p></div>'
-        + (perfect && isNew ? '<div class="hook-box"><b>★ Chương hoàn hảo — kỷ vật hiếm!</b> Bạn qua cả 3 cổng của chương này không sai một lần nào, nên kỷ vật “' + ch.artifact + '” được đóng dấu vàng trong Bảo tàng vĩ nhân.</div>' : '')
+        + (perfect && isNew ? '<div class="hook-box"><b>★ Chương hoàn hảo — kỷ vật hiếm!</b> Bạn qua các cổng hỏi đáp của chương này không sai một lần nào, nên kỷ vật “' + ch.artifact + '” được đóng dấu vàng trong Bảo tàng vĩ nhân.</div>' : '')
         + (ex.fact ? '<div class="fact-box"><span class="fact-tag fact">Sự thật lịch sử</span><b>Bạn có biết?</b> ' + ex.fact + '</div>' : '')
         + (!last && ex.hook ? '<div class="hook-box"><b>Tập sau — ' + c.chapters[S.chapterIdx+1].title + ':</b> ' + ex.hook + '</div>' : '')
         + '<div class="foot">'
@@ -727,7 +733,7 @@
         $("#cc-ending").addEventListener("click", ()=>{ closeModal(); showEnding(); });
       } else {
         $("#cc-next").addEventListener("click", ()=>{
-          S.chapterIdx += 1; S.gatesDone = [false,false,false]; S.chapterMistakes = 0; save();
+          S.chapterIdx += 1; S.gatesDone = [false,false,false,false]; S.chapterMistakes = 0; S.skillUsedChapter = -1; S.legacyUsedChapter = -1; S.helperChapter = -1; save();
           closeModal(); buildStage(); openChapterIntro();
         });
         $("#cc-list").addEventListener("click", ()=>{ closeModal(); renderDetail(S.charId); showScreen("detail"); });
@@ -742,7 +748,7 @@
       const c = curChar();
       const key = topStatKey();
       const end = c.endings[key];
-      trackEvent("ket_thuc");
+      trackEvent("ket_thuc"); if(typeof questProgress === "function") questProgress("character", 1); if(typeof funnelLog === "function") funnelLog("hoan_thanh_nhan_vat", { char:S.charId });
       const alt = ALT_ENDINGS[c.id];
       const artNames = S.artifacts.map(i=>c.chapters[i].artifact);
       recordGallery(c.id, (g)=>{
