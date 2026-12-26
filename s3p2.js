@@ -90,9 +90,9 @@
         + '<div class="battle-actions"><button class="ult-btn" type="button" id="btn-ult"></button>'
         + '<div class="energy-box" id="energy-box">NĂNG LƯỢNG<div class="bbar"><i class="fill en-bar" id="en-bar"></i></div><span id="en-n"></span></div></div>'
         + '<div class="battle-legend">' + legend + '</div>'
-        + '<p class="special-rules">Xếp hụt = mất lượt, đối thủ ra đòn • Xếp từ 4 ô được thêm lượt • Xếp 4 = ô dòng • L/T = ô bom • Xếp 5 = xoáy lớn</p>'
+        + '<p class="special-rules">Ghép 3+ = thêm lượt, đối thủ không ra đòn • Xếp hụt = mất lượt, đối thủ ra đòn • Xếp 4 = ô dòng • L/T = ô bom • Xếp 5 = xoáy lớn</p>'
         + '<div class="battle-items" id="battle-items"></div>'
-        + '<p class="battle-note">' + bt[2] + ' Vuốt hoặc chạm hai ô kề nhau để đổi chỗ; đổi chỗ ô đặc biệt để kích hoạt nó, xoáy lớn quét mọi ô cùng loại với ô nó đổi. Mỗi lượt của bạn nạp ' + D.energyGain + ' năng lượng cho đối thủ, xếp hụt nạp thêm ' + D.missBonus + ' và nhường lượt ngay; đầy 100, đối thủ tung “' + foeSkill.name + '”. Lời thoại và tên tuyệt chiêu đối thủ là hư cấu phục vụ trò chơi. Chưa đạt mục tiêu hay kết thúc sớm cũng không chặn tiến trình — chương vẫn đi tiếp.</p>'
+        + '<p class="battle-note">' + bt[2] + ' Vuốt hoặc chạm hai ô kề nhau để đổi chỗ; đổi chỗ ô đặc biệt để kích hoạt nó, xoáy lớn quét mọi ô cùng loại với ô nó đổi. Ghép thành công từ 3 ô giống nhau trở lên là được thêm lượt, đối thủ không ra đòn và chỉ nạp chậm ' + Math.ceil(D.energyGain / 2) + ' năng lượng tuyệt chiêu; chỉ xếp hụt mới mất lượt, nạp ' + (D.energyGain + D.missBonus) + ' năng lượng và nhường lượt ngay — khi thanh đầy 100, đối thủ tung “' + foeSkill.name + '” ở lượt mất đó. Lời thoại và tên tuyệt chiêu đối thủ là hư cấu phục vụ trò chơi. Chưa đạt mục tiêu hay kết thúc sớm cũng không chặn tiến trình — chương vẫn đi tiếp.</p>'
         + '<div class="battle-fx" id="battle-fx"></div>'
         + '</div>');
       $("#modal").classList.add("battle-modal");
@@ -392,7 +392,11 @@
         renderBars();
       }
       function chargeFoeEnergy(missed){
-        const gain = D.energyGain + (missed ? D.missBonus : 0);
+        /* Ghép thành công (từ 3 ô) được đi tiếp và đối thủ không hành động;
+           để chuỗi ghép liên tục không bị phạt tuyệt chiêu ngay ở lần hụt
+           đầu tiên, năng lượng địch chỉ nạp chậm một nửa khi ghép trúng.
+           Xếp hụt vẫn nạp đủ cộng thưởng hụt và nhường lượt ngay. */
+        const gain = missed ? D.energyGain + D.missBonus : Math.ceil(D.energyGain / 2);
         B.foeEnergy = Math.min(100, B.foeEnergy + gain);
         renderBars();
         return gain;
@@ -643,8 +647,10 @@
       }
       const SPECIAL_LABEL = { row:"Ô DÒNG!", col:"Ô DÒNG!", bomb:"Ô BOM!", big:"XOÁY LỚN!" };
       async function resolveCascades(preferred, initialSet, spentKeys){
-        let cascade = 0, bestRun = 0, extra = false, pending = initialSet || null;
+        let cascade = 0, bestRun = 0, extra = false, big = false, pending = initialSet || null;
         const total = { dmg:0, heal:0, merit:0, energy:0 }, madeSpecials = [];
+        /* Kích hoạt ô đặc biệt / xoáy lớn cũng là nước đi thành công: thêm lượt. */
+        if(pending && pending.size) extra = true;
         while(true){
           let base, creations = [];
           if(pending){ base = pending; pending = null; }
@@ -652,7 +658,10 @@
             const m = BM_findMatches(B.board);
             if(!m.set.size) break;
             bestRun = Math.max(bestRun, m.maxRun);
-            if(m.maxRun >= 4 || m.intersections.length) extra = true;
+            /* Ghép từ 3 ô giống nhau trở lên là thêm lượt, đối thủ không
+               hành động; ghép 4+ / L/T chỉ còn là mốc tạo ô đặc biệt. */
+            extra = true;
+            if(m.maxRun >= 4 || m.intersections.length) big = true;
             creations = BM_planCreations(B.board, m, cascade === 0 ? preferred : null);
             base = m.set;
           }
@@ -703,7 +712,7 @@
           await wait(330);
           if(B.foe <= 0) break;
         }
-        return { cascade:cascade, total:total, extra:extra, bestRun:bestRun, madeSpecials:madeSpecials };
+        return { cascade:cascade, total:total, extra:extra, big:big, bestRun:bestRun, madeSpecials:madeSpecials };
       }
       async function animateSwapEls(r, cc, r2, c2, back){
         if(REDUCED_MOTION) return;
@@ -777,11 +786,24 @@
         if(B.foe <= 0){ B.busy = false; return endBattle(true); }
         tickObscured();
         if(res.extra){
-          msg += mode === "study"
-            ? " <b>Xếp đẹp:</b> không mất lượt, đối thủ không ra đòn!"
-            : " <b>Xếp từ 4 ô:</b> đối thủ mất lượt, bạn đi tiếp!";
-          if(B.foeEnergy >= 100) msg += " <b>Tuyệt chiêu địch đã đầy</b> — đừng để mất lượt kế tiếp!";
-          showBanner("THÊM LƯỢT!", "Xếp từ 4 ô hoặc hình L/T");
+          const bestRun = Math.max(res.bestRun, m.maxRun || 0);
+          const isBig = res.big || bestRun >= 4 || (m.intersections && m.intersections.length > 0) || res.madeSpecials.length > 0;
+          const specialOnly = !!initialSet && !m.set.size;
+          if(isBig){
+            msg += mode === "study"
+              ? " <b>Ghép đẹp — thêm lượt!</b> Không mất lượt học, đối thủ không gây sức ép, bạn đi tiếp!"
+              : " <b>Ghép " + (bestRun >= 4 ? bestRun + " ô" : "hình L/T") + " — thêm lượt!</b> Đối thủ không ra đòn, bạn đi tiếp!";
+            showBanner("THÊM LƯỢT!", bestRun >= 4 ? "Ghép " + bestRun + " ô — đối thủ không ra đòn" : "Ghép hình L/T — đối thủ không ra đòn");
+          } else if(specialOnly){
+            msg += " <b>Kích hoạt ô đặc biệt — thêm lượt!</b> Đối thủ không ra đòn, bạn đi tiếp!";
+            showBanner("THÊM LƯỢT!", "Kích hoạt ô đặc biệt — đối thủ không ra đòn");
+          } else {
+            msg += mode === "study"
+              ? " <b>Ghép 3 — thêm lượt!</b> Không mất lượt học, đối thủ không gây sức ép, bạn đi tiếp!"
+              : " <b>Ghép 3 — thêm lượt!</b> Đối thủ không ra đòn, bạn đi tiếp!";
+            showBanner("Ghép 3 — thêm lượt!", res.cascade > 1 ? "Combo ×" + res.cascade + " • đối thủ không ra đòn" : "Đối thủ không ra đòn, bạn đi tiếp");
+          }
+          if(B.foeEnergy >= 100) msg += " <b>Tuyệt chiêu địch đã đầy</b> — đừng xếp hụt ở lượt kế tiếp!";
           battleSfx("special");
         } else {
           if(mode === "study") B.hp--;
@@ -835,10 +857,10 @@
         renderHUD(); save();
       }
       log(mode === "study"
-        ? "<b>" + bt[1] + ":</b> xếp sách để tích đủ <b>" + B.foeMax + " điểm thử thách</b> trong " + B.maxHp + " lượt. Xếp hụt là mất lượt và đối thủ gây sức ép; xếp từ 4 ô thì giữ lượt, đối thủ không ra đòn."
+        ? "<b>" + bt[1] + ":</b> xếp sách để tích đủ <b>" + B.foeMax + " điểm thử thách</b>, còn " + B.maxHp + " lượt. Ghép từ 3 ô giống nhau là thêm lượt, không mất lượt học và đối thủ không gây sức ép; chỉ xếp hụt mới mất lượt."
         : (mode === "talk"
-          ? "<b>" + bt[1] + "</b> đang chặn trước mặt. Xếp sách lấy lý lẽ, lúa lấy lòng dân; xếp hụt sẽ nhường lượt phản biện, xếp từ 4 ô là phía bên kia mất lượt."
-          : "<b>" + bt[1] + "</b> đang ở trước mặt. Kiếm theo Dũng Khí, máu theo Nhân Tâm, xoáy nạp tuyệt chiêu. Xếp hụt là mất lượt và địch đánh lại; xếp từ 4 ô địch mất lượt — ra đòn nào!"));
+          ? "<b>" + bt[1] + "</b> đang chặn trước mặt. Xếp sách lấy lý lẽ, lúa lấy lòng dân; ghép từ 3 ô giống nhau là thêm lượt, phía bên kia không phản biện được, chỉ xếp hụt mới nhường lượt."
+          : "<b>" + bt[1] + "</b> đang ở trước mặt. Kiếm theo Dũng Khí, máu theo Nhân Tâm, xoáy nạp tuyệt chiêu. Ghép từ 3 ô giống nhau là thêm lượt, địch không đánh lại; chỉ xếp hụt mới mất lượt — ra đòn nào!"));
       renderBoard(); renderBars(); renderItems();
     }
 
