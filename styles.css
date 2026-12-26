@@ -937,6 +937,11 @@
       .battle-subbar.foe-energy .foe-energy-label{grid-column:1;grid-row:1}
       .battle-subbar.foe-energy .sub-num{grid-column:2;grid-row:1}
       .battle-subbar.foe-energy .bbar{grid-column:1/-1;grid-row:2;height:12px}
+      .battle-subbar.my-energy{grid-template-columns:1fr auto;row-gap:3px}
+      .battle-subbar.my-energy .foe-energy-label{grid-column:1;grid-row:1;color:#bfe9ff}
+      .battle-subbar.my-energy .sub-num{grid-column:2;grid-row:1;color:#bfe9ff}
+      .battle-subbar.my-energy .bbar{grid-column:1/-1;grid-row:2;height:12px}
+      .battle-subbar.my-energy .en-bar{background:repeating-linear-gradient(90deg,#5fd0ff 0 8px,#2a7fd6 8px 11px)}
       .bhp.foe-ready{border-color:#ff7a3c;box-shadow:0 0 12px rgba(255,75,63,.65),inset 0 0 0 2px rgba(255,122,60,.35)}
       .bhp.foe-ready .foe-energy-label{color:#ffab8a;animation:btFoeAura .55s steps(3) infinite}
       .turn-state{color:#8fe8a8}.turn-state.foe{color:#ff9a7a}
@@ -1026,7 +1031,7 @@
       .fx-shock{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:4px solid #ffd873;border-radius:50%;transform:translate(-50%,-50%);z-index:62}
 
       /* Tuyệt chiêu + năng lượng */
-      .battle-actions{display:grid;grid-template-columns:1fr 108px;gap:9px;margin-top:9px;align-items:stretch}
+      .battle-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px;align-items:stretch}
       .ult-btn{position:relative;overflow:hidden;border:3px solid #d9ab3c;background:linear-gradient(180deg,#c94a1f,#7c1f1b);color:#ffe9b0;padding:9px 12px;box-shadow:4px 4px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.5);text-align:center}
       .ult-btn b{display:block;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:20px;line-height:1.15;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
       .ult-btn span{font-size:11.5px;font-weight:700}
@@ -1102,7 +1107,7 @@
         .board-frame{padding:6px}
         .match-board{gap:3px;padding:4px}.tile{padding:1px;border-width:2px;border-radius:7px}
         .tile::after{left:5px;width:8px}
-        .battle-actions{grid-template-columns:1fr 92px}
+        .battle-actions{grid-template-columns:1fr}
         .battle-hps{gap:7px}
         .bhp{font-size:10.5px;padding:5px 6px 6px}
         .bplate{font-size:10px;max-width:57%}
