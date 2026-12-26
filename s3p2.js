@@ -74,7 +74,7 @@
         + '<span class="bvs">' + (mode === "war" ? "VS" : (mode === "talk" ? "ĐÀM PHÁN" : "HỌC TẬP")) + '</span>'
         + '<span class="bshadow me"></span><span class="bshadow foe"></span>'
         + '<img class="battle-hero" id="battle-hero" src="' + heroArt + '" alt="' + c.name + '">'
-        + '<span class="battle-foe" id="battle-foe" role="img" aria-label="' + bt[1] + '"><span class="foe-context">' + foeSVG(foe.art) + '</span><span class="foe-fighter">' + foeFighterSVG(foe.art) + '</span></span>'
+        + '<span class="battle-foe" id="battle-foe" role="img" aria-label="' + bt[1] + '"><span class="foe-context">' + foeSVG(foe.art) + '</span><span class="foe-fighter">' + foeSprite(foe.art, bt[1]) + '</span></span>'
         + '<span class="foe-speech" id="foe-speech" aria-live="polite"></span>'
         + '<span class="bplate me">' + c.name + '</span><span class="bplate foe" title="' + bt[1] + '">' + bt[1] + '</span></div>'
         + '<div class="foe-intro"><span class="foe-rank">ĐỐI THỦ ' + (S.chapterIdx + 1) + '/5</span><span><b>' + bt[1] + '.</b> ' + foe.intro
@@ -453,7 +453,7 @@
           d.className = "ult-cutin foe-cutin"; d.setAttribute("role", "presentation");
           d.innerHTML = '<span class="uc-rays"></span><span class="uc-band"></span>'
             + '<span class="uc-foe-context">' + foeSVG(foe.art) + '</span>'
-            + '<span class="uc-foe">' + foeFighterSVG(foe.art) + '</span>'
+            + '<span class="uc-foe">' + foeSprite(foe.art, bt[1]) + '</span>'
             + '<span class="uc-kick">TUYỆT CHIÊU ĐỐI THỦ</span><span class="uc-name">' + foeSkill.name + '</span>'
             + '<span class="uc-foe-name">' + bt[1] + ' • ' + foeSkillEffect + '</span>';
           document.body.appendChild(d);

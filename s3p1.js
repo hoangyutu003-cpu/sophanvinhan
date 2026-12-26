@@ -507,6 +507,13 @@
       "quach-quy":{ cloth:"#22355c", dark:"#16233e", cape:"#123a5c", trim:"#ffd873", accent:"#c22a2a", hat:"song", weapon:"bow", facial:"beard", armor:"#8f9bb8", banner:"#22355c" },
       "nam-quoc":{ cloth:"#1f4d4a", dark:"#12302e", cape:"#22355c", trim:"#ffd873", accent:"#4fd2ff", hat:"mandarin", weapon:"scroll", facial:"gray" }
     };
+    /* Sprite pixel chibi 16-bit của 25 đối thủ (assets/foes/<art>.webp,
+       nền trong suốt, mặt quay trái đối diện nhân vật chính). Hình vẽ SVG
+       foeFighterSVG bên dưới giữ làm dự phòng nếu ảnh không tải được. */
+    function foeSprite(art, label){
+      return '<img src="assets/foes/' + art + '.webp" alt="' + (label || "") + '" draggable="false" decoding="async"'
+        + ' onerror="this.outerHTML=foeFighterSVG(\'' + art + '\')">';
+    }
     function foeFighterSVG(art){
       const o = FOE_FIGHTERS[art] || FOE_FIGHTERS["luy-lau"];
       const ink = "#180d22", skin = o.skin || "#e8b07d", trim = o.trim || "#ffd873";
