@@ -110,10 +110,12 @@
         el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
         setTimeout(()=>el.classList.remove(cls), 760);
       }
-      function showBanner(main, sub){
+      function showBanner(main, sub, heat){
         const el = $("#combo-banner"); if(!el) return;
         el.innerHTML = '<b>' + main + '</b>' + (sub ? '<span>' + sub + '</span>' : '');
         el.classList.toggle("long", String(main).length > 17);
+        el.classList.remove("heat1", "heat2", "heat3");
+        if(heat) el.classList.add("heat" + Math.min(3, heat));
         el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
         if(REDUCED_MOTION) setTimeout(()=>el.classList.remove("show"), 700);
       }
@@ -224,6 +226,28 @@
           { transform:"translate(-50%,-190%) scale(1.02)", opacity:0 }
         ], { duration:980, easing:"steps(14)" });
         setTimeout(()=>d.remove(), 1010);
+      }
+      function edgeFlash(tone){
+        if(REDUCED_MOTION) return;
+        const wrap = $("#battle-wrap"); if(!wrap) return;
+        const d = document.createElement("span");
+        d.className = "fx-edge fx-edge-" + (tone || "gold");
+        wrap.appendChild(d);
+        d.animate([
+          { opacity:0 }, { opacity:1, offset:.18 }, { opacity:0 }
+        ], { duration:tone === "hurt" ? 460 : 620, easing:"steps(7)" });
+        setTimeout(()=>d.remove(), 660);
+      }
+      function shockwave(sel, color){
+        if(REDUCED_MOTION) return;
+        const layer = $("#battle-fx"), wrap = $("#battle-wrap"); if(!layer) return;
+        const ctr = centerIn($(sel), wrap); if(!ctr) return;
+        const sw = spawnFx(layer, "fx-shock", ctr.x, ctr.y, { borderColor:color || "#ffd873", boxShadow:"0 0 22px " + (color || "#ffd873") });
+        sw.animate([
+          { transform:"translate(-50%,-50%) scale(.35)", opacity:1 },
+          { transform:"translate(-50%,-50%) scale(2.9)", opacity:0 }
+        ], { duration:520, easing:"steps(10)" });
+        setTimeout(()=>sw.remove(), 560);
       }
 
       function log(html){ const el = $("#battle-log"); if(el) el.innerHTML = html; }
@@ -489,6 +513,7 @@
         if(S.stats.tri >= ABILITY_ON) d = Math.round(d * .9);
         B.hp -= d;
         pulse($("#battle-hero"), "hurt"); pulse($("#bhp-me"), "bar-shake");
+        edgeFlash("hurt");
         if(d >= 82) pulse($("#battle-wrap"), "shake");
         floatNum("#battle-hero", "-" + d, "hurt");
         renderBars();
@@ -502,7 +527,7 @@
         foeAttackFx(true);
         battleSfx("blast");
         await wait(380);
-        pulse($("#battle-wrap"), "shake");
+        pulse($("#battle-wrap"), "shake"); edgeFlash("ult"); shockwave("#battle-foe", "#ffd873");
         if(mode === "study"){
           B.hp -= 1;
           obscureTiles(D.ultTiles, D.ultTurns);
@@ -676,7 +701,7 @@
           const mult = 1 + (cascade - 1) * .5;
           const delta = effectsFor(counts, mult);
 
-          if(cascade >= 2) showBanner("COMBO ×" + cascade, "Nổ dây chuyền • hệ số ×" + String(mult).replace(".", ","));
+          if(cascade >= 2){ showBanner("COMBO ×" + cascade, "Nổ dây chuyền • hệ số ×" + String(mult).replace(".", ","), cascade - 1); edgeFlash(cascade >= 4 ? "hot" : "gold"); }
           else if(creations.length) showBanner(SPECIAL_LABEL[creations[0].kind], creations[0].kind === "big" ? "Đổi chỗ để quét cả một loại ô" : (creations[0].kind === "bomb" ? "Nổ vùng 3×3 khi kích hoạt" : "Quét sạch " + (creations[0].kind === "row" ? "một hàng" : "một cột")));
           battleSfx("match", cascade);
           if(creations.length) battleSfx("special");
@@ -705,7 +730,8 @@
           if(delta.dmg > 0){
             floatNum("#battle-foe", (mode === "study" ? "+" + delta.dmg + " tri thức" : "-" + delta.dmg), mode === "study" ? "know" : "dmg");
             pulse($("#battle-foe"), "hurt"); pulse($("#bhp-foe"), "bar-shake"); battleSfx("hit");
-            if(delta.dmg >= 220) pulse($("#battle-wrap"), "shake");
+            if(delta.dmg >= 160) shockwave("#battle-foe", mode === "study" ? "#7cc9ff" : "#ff8a5c");
+            if(delta.dmg >= 220){ pulse($("#battle-wrap"), "shake"); edgeFlash("gold"); }
           }
           if(healed > 0){ floatNum("#battle-hero", "+" + healed, "heal", -34); pulse($("#battle-hero"), "healed"); battleSfx("heal"); }
           if(delta.energy > 0) floatNum("#energy-box", "+" + delta.energy, "en", -6);
