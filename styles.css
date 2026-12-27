@@ -879,13 +879,13 @@
       .battle-scene .bpanorama{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;image-rendering:pixelated}
       .battle-scene .bshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,16,74,.30),transparent 34%,transparent 62%,rgba(16,9,34,.42));pointer-events:none}
       .battle-scene .bshadow{position:absolute;bottom:7px;height:13px;background:radial-gradient(ellipse at center,rgba(8,4,20,.55),transparent 68%);pointer-events:none}
-      .battle-scene .bshadow.me{left:12px;width:118px}
-      .battle-scene .bshadow.foe{right:6px;width:196px}
-      .battle-hero{position:absolute;left:20px;bottom:16px;height:142px;width:auto;z-index:3;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4));animation:btIdle 1.5s steps(2) infinite}
-      .battle-foe{position:absolute;right:4px;bottom:3px;width:min(54%,252px);height:178px;z-index:2}
+      .battle-scene .bshadow.me{left:10px;width:104px}
+      .battle-scene .bshadow.foe{right:12px;width:150px}
+      .battle-hero{position:absolute;left:14px;bottom:8px;height:124px;width:auto;z-index:3;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4));animation:btIdle 1.5s steps(2) infinite}
+      .battle-foe{position:absolute;right:10px;bottom:8px;width:min(44%,186px);height:132px;z-index:2}
       .battle-foe svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
       .foe-context{position:absolute;right:-8px;bottom:5px;width:100%;opacity:.36;filter:brightness(.72) saturate(.88) drop-shadow(3px 4px 0 rgba(0,0,0,.35));transform:translateX(18px) scale(.96);transform-origin:bottom right}
-      .foe-fighter{position:absolute;right:20px;bottom:13px;width:142px;height:164px;z-index:3;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.48));animation:btIdle 1.7s steps(2) infinite reverse;transform-origin:50% 100%}
+      .foe-fighter{position:absolute;right:12px;bottom:4px;width:120px;height:128px;z-index:3;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.48));animation:btIdle 1.7s steps(2) infinite reverse;transform-origin:50% 100%}
       .foe-fighter svg{width:100%;height:100%}
       .foe-fighter img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-drag:none}
       .foe-fighter::before{content:"";position:absolute;inset:18px 8px 2px;z-index:-1;opacity:0;background:radial-gradient(ellipse at center,rgba(255,75,63,.72),rgba(123,47,196,.38) 52%,transparent 72%);filter:blur(2px)}
@@ -1031,10 +1031,10 @@
       .fx-shock{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:4px solid #ffd873;border-radius:50%;transform:translate(-50%,-50%);z-index:62}
 
       /* Tuyệt chiêu + năng lượng */
-      .battle-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px;align-items:stretch}
-      .ult-btn{position:relative;overflow:hidden;border:3px solid #d9ab3c;background:linear-gradient(180deg,#c94a1f,#7c1f1b);color:#ffe9b0;padding:9px 12px;box-shadow:4px 4px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.5);text-align:center}
-      .ult-btn b{display:block;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:20px;line-height:1.15;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
-      .ult-btn span{font-size:11.5px;font-weight:700}
+      .battle-actions{display:flex;justify-content:center;margin:-2px 0 7px;align-items:center}
+      .ult-btn{position:relative;overflow:hidden;border:2px solid #d9ab3c;background:linear-gradient(180deg,#c94a1f,#7c1f1b);color:#ffe9b0;padding:4px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.5);text-align:center;width:auto;max-width:72%;display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+      .ult-btn b{display:block;font-family:"Pixelify Sans","Be Vietnam Pro",sans-serif;font-size:13px;line-height:1.1;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+      .ult-btn span{font-size:9.5px;font-weight:700}
       .ult-btn:disabled{opacity:.48;cursor:not-allowed}
       .ult-btn.ready{animation:btUltReady .8s steps(3) infinite;cursor:pointer}
       .ult-btn.ready::after{content:"";position:absolute;top:0;bottom:0;width:44px;background:linear-gradient(90deg,transparent,rgba(255,240,190,.75),transparent);animation:btUltShine 1.1s steps(9) infinite}
@@ -1098,16 +1098,15 @@
         .overlay{padding:6px}
         .battle-wrap{padding-left:8px;padding-right:8px}
         .battle-title{margin-bottom:6px;padding:5px 8px 4px}
-        .battle-scene{height:144px}.battle-hero{height:112px;left:8px;bottom:14px}
-        .battle-foe{width:min(58%,205px);height:142px;right:0}
-        .foe-fighter{width:112px;height:130px;right:12px;bottom:10px}
+        .battle-scene{height:144px}.battle-hero{height:106px;left:8px;bottom:8px}
+        .battle-foe{width:min(46%,158px);height:112px;right:8px;bottom:8px}
+        .foe-fighter{width:104px;height:110px;right:8px;bottom:6px}
         .battle-log{min-height:34px;max-height:66px;overflow:auto;font-size:11.5px}
         .battle-subbar{font-size:8.5px;gap:4px}
-        .battle-scene .bshadow.me{width:92px}.battle-scene .bshadow.foe{width:158px}
+        .battle-scene .bshadow.me{width:84px}.battle-scene .bshadow.foe{width:122px}
         .board-frame{padding:6px}
         .match-board{gap:3px;padding:4px}.tile{padding:1px;border-width:2px;border-radius:7px}
         .tile::after{left:5px;width:8px}
-        .battle-actions{grid-template-columns:1fr}
         .battle-hps{gap:7px}
         .bhp{font-size:10.5px;padding:5px 6px 6px}
         .bplate{font-size:10px;max-width:57%}
